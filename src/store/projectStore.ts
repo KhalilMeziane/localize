@@ -1,6 +1,7 @@
 import { nanoid } from 'nanoid'
 import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
+import { filesConflict } from '@/core/import/importFiles'
 import { pathsEqual, type KeyPath } from '@/core/key-path/types'
 import {
   deleteAtPath,
@@ -269,7 +270,7 @@ export const useProjectStore = create<ProjectState>()(
         set((s) => {
           if (!s.project) return
           for (const f of files) {
-            if (!s.project.files.some((x) => x.filename === f.filename)) {
+            if (!s.project.files.some((x) => filesConflict(x, f))) {
               s.project.files.push(structuredClone(f))
             }
           }

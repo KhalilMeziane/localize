@@ -13,7 +13,20 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { mergeFilesIntoProject, parseFileContent, previewsToTranslationFiles, readFilesAsText } from '@/core/import/importFiles'
+import { AddFilesDialog } from '@/components/import/AddFilesDialog'
+import { FolderPicker } from '@/components/import/FolderPicker'
+import { baseName } from '@/core/import/detectLanguage'
+import {
+  isValidPreview,
+  mergeFilesIntoProject,
+  parseFileContent,
+  previewsToTranslationFiles,
+  readFilesAsText,
+  sourcesFromFileList,
+  type ParsedFilePreview,
+  type SourceFile,
+} from '@/core/import/importFiles'
+import type { TranslationFile } from '@/core/models/translation'
 import { computeProjectStats } from '@/core/statistics/projectStats'
 import { trackEvent } from '@/analytics/ga'
 import { useProjectStore } from '@/store/projectStore'
@@ -31,6 +44,7 @@ export function WorkspacePage() {
   const [shareOpen, setShareOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [langOpen, setLangOpen] = useState(false)
+  const [pendingFiles, setPendingFiles] = useState<ParsedFilePreview[] | null>(null)
   const [editorView, setEditorView] = useState<'table' | 'outline'>('table')
   const [filters, setFilters] = useState<EditorFilters>({
     keyQuery: '',
@@ -65,17 +79,47 @@ export function WorkspacePage() {
     return <Navigate to="/" replace />
   }
 
-  async function onAddFiles(files: FileList) {
-    const inputs = await readFilesAsText([...files])
-    const previews = inputs.map((i) => parseFileContent(i))
-    const newFiles = previewsToTranslationFiles(previews)
-    const { conflicts } = mergeFilesIntoProject(project!, newFiles)
+  const languages = [...new Set(project.files.map((f) => f.language))]
+  const statLabels = new Map(
+    project.files.map((f) => [
+      f.id,
+      project.files.some((o) => o.id !== f.id && o.language === f.language)
+        ? `${f.language} · ${baseName(f.filename)}`
+        : f.language,
+    ]),
+  )
+
+  function addFiles(newFiles: TranslationFile[]) {
+    const current = useProjectStore.getState().project
+    if (!current) return
+    const { conflicts } = mergeFilesIntoProject(current, newFiles)
     if (conflicts.length) {
       alert(conflicts.join('\n'))
       return
     }
     appendFiles(newFiles)
     trackEvent('add_files', { file_count: newFiles.length })
+  }
+
+  async function onAddFiles(files: SourceFile[], hadFolder = false) {
+    if (files.length === 0) return
+    let previews: ParsedFilePreview[]
+    try {
+      previews = (await readFilesAsText(files)).map((i) => parseFileContent(i))
+    } catch {
+      alert('Could not read those files. Please try again.')
+      return
+    }
+    if (hadFolder && previews.length === 0) {
+      alert('No JSON or YAML files found in that folder.')
+      return
+    }
+    const valid = previews.filter(isValidPreview)
+    if (valid.some((p) => !p.language)) {
+      setPendingFiles(valid)
+      return
+    }
+    addFiles(previewsToTranslationFiles(valid))
   }
 
   return (
@@ -93,6 +137,7 @@ export function WorkspacePage() {
         projectName={project.name}
         onNameChange={setProjectName}
         stats={stats!}
+        labels={statLabels}
       />
 
       <div className="flex flex-wrap items-end gap-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-3">
@@ -123,9 +168,9 @@ export function WorkspacePage() {
             }
           >
             <option value="">All</option>
-            {project.files.map((f) => (
-              <option key={f.id} value={f.language}>
-                {f.language}
+            {languages.map((language) => (
+              <option key={language} value={language}>
+                {language}
               </option>
             ))}
           </select>
@@ -163,9 +208,14 @@ export function WorkspacePage() {
               className="sr-only"
               multiple
               accept=".json,.yaml,.yml"
-              onChange={(e) => e.target.files && void onAddFiles(e.target.files)}
+              onChange={(e) => {
+                const sources = sourcesFromFileList(e.target.files ?? [])
+                e.target.value = ''
+                void onAddFiles(sources)
+              }}
             />
           </label>
+          <FolderPicker label="Add folder" onFiles={(files) => void onAddFiles(files, true)} />
           <Button variant="outline" size="sm" onClick={() => setShareOpen(true)}>
             <Share2 />
             Share
@@ -233,6 +283,17 @@ export function WorkspacePage() {
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} />
       <ExportDialog open={exportOpen} onOpenChange={setExportOpen} />
       <LanguageSheet open={langOpen} onOpenChange={setLangOpen} />
+      {pendingFiles && (
+        <AddFilesDialog
+          initial={pendingFiles}
+          existing={project.files}
+          onClose={() => setPendingFiles(null)}
+          onConfirm={(files) => {
+            setPendingFiles(null)
+            addFiles(files)
+          }}
+        />
+      )}
     </div>
   )
 }
@@ -250,10 +311,12 @@ function ProjectStatsHeader({
   projectName,
   onNameChange,
   stats,
+  labels,
 }: {
   projectName: string
   onNameChange: (n: string) => void
   stats: ReturnType<typeof computeProjectStats>
+  labels: Map<string, string>
 }) {
   return (
     <StatsGrid>
@@ -274,7 +337,7 @@ function ProjectStatsHeader({
       <StatCard label="Completed" value={String(stats.completedTranslations)} tone="added" />
       <StatCard label="Missing" value={String(stats.missingTranslations)} tone="missing" />
       {stats.perLanguage.map((l) => (
-        <StatCard key={l.fileId} label={l.language} value={`${l.completionPercent}%`} monoLabel />
+        <StatCard key={l.fileId} label={labels.get(l.fileId) ?? l.language} value={`${l.completionPercent}%`} monoLabel />
       ))}
     </StatsGrid>
   )

@@ -55,7 +55,7 @@ export function ExportDialog({ open, onOpenChange }: ExportDialogProps) {
                   variant="outline"
                   className="w-full justify-between font-normal"
                   onClick={() => {
-                    exportTranslationFile(file)
+                    exportTranslationFile(file, undefined, project.files)
                     trackEvent('export_file', { file_format: file.format })
                   }}
                 >

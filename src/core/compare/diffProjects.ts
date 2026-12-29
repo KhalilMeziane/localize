@@ -36,22 +36,39 @@ function unionPathsFromProjects(a: TranslationProject, b: TranslationProject): K
   return [...map.values()].sort(comparePaths)
 }
 
-function findFile(project: TranslationProject, language: string, filename: string): TranslationFile | undefined {
-  return project.files.find((f) => f.language === language && f.filename === filename)
+/** Languages that have more than one file (e.g. en/common.json and en/auth.json) in either project. */
+function sharedLanguages(...projects: TranslationProject[]): Set<string> {
+  const shared = new Set<string>()
+  for (const project of projects) {
+    const seen = new Set<string>()
+    for (const f of project.files) {
+      if (seen.has(f.language)) shared.add(f.language)
+      seen.add(f.language)
+    }
+  }
+  return shared
 }
 
-function filesByLanguage(project: TranslationProject): Map<string, TranslationFile> {
+function filesByLanguage(project: TranslationProject, shared: Set<string>): Map<string, TranslationFile> {
   const m = new Map<string, TranslationFile>()
   for (const f of project.files) {
-    m.set(f.language, f)
+    if (!shared.has(f.language)) {
+      m.set(f.language, f)
+      continue
+    }
+    const label = `${f.language} · ${f.filename}`
+    let key = label
+    for (let n = 2; m.has(key); n++) key = `${label} (${n})`
+    m.set(key, f)
   }
   return m
 }
 
 export function diffProjects(base: TranslationProject, other: TranslationProject): ProjectDiff {
   const paths = unionPathsFromProjects(base, other)
-  const baseFiles = filesByLanguage(base)
-  const otherFiles = filesByLanguage(other)
+  const shared = sharedLanguages(base, other)
+  const baseFiles = filesByLanguage(base, shared)
+  const otherFiles = filesByLanguage(other, shared)
   const languages = new Set([...baseFiles.keys(), ...otherFiles.keys()])
   const fileLabels = [...languages].sort().map((language) => ({
     id: language,
@@ -99,5 +116,3 @@ export function diffSnapshotsSameStructure(
 ): ProjectDiff {
   return diffProjects(base, other)
 }
-
-void findFile

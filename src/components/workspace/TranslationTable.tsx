@@ -181,7 +181,12 @@ function TableHeader({
           className="flex min-w-0 items-center border-e border-[hsl(var(--border))] px-3 py-2 last:border-e-0"
           title={f.filename}
         >
-          <span className="lang-chip">{f.language}</span>
+          <span className="lang-chip shrink-0">{f.language}</span>
+          {files.some((o) => o.id !== f.id && o.language === f.language) && (
+            <span className="ms-2 truncate font-mono text-[11px] text-[hsl(var(--muted-foreground))]">
+              {f.filename.split('/').pop()}
+            </span>
+          )}
         </div>
       ))}
     </div>

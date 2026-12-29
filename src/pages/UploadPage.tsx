@@ -1,5 +1,5 @@
 import { FileJson, Upload } from 'lucide-react'
-import { useCallback, useState, type DragEvent } from 'react'
+import { useCallback, useMemo, useState, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -7,11 +7,18 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import {
   createProject,
+  findLanguageIssues,
+  mergePreviews,
   parseFileContent,
   previewsToTranslationFiles,
   readFilesAsText,
+  sourcesFromFileList,
   type ParsedFilePreview,
+  type SourceFile,
 } from '@/core/import/importFiles'
+import { sourcesFromDrop } from '@/core/import/droppedFiles'
+import { FolderPicker } from '@/components/import/FolderPicker'
+import { ImportPreviewTable } from '@/components/import/ImportPreviewTable'
 import { WorkspaceList } from '@/components/workspace/WorkspaceList'
 import { stripShareHash } from '@/core/url-codec/hash'
 import { useProjectStore } from '@/store/projectStore'
@@ -25,26 +32,35 @@ export function UploadPage() {
   const [projectName, setProjectName] = useState('Translation project')
   const [previews, setPreviews] = useState<ParsedFilePreview[]>([])
   const [dragOver, setDragOver] = useState(false)
+  const [uploadError, setUploadError] = useState<string | null>(null)
 
-  const processFiles = useCallback(async (files: FileList | File[]) => {
-    const inputs = await readFilesAsText([...files])
-    const parsed = inputs.map((input) => parseFileContent(input))
-    trackEvent('upload_files', {
-      file_count: parsed.length,
-      format_json: parsed.filter((p) => p.format === 'json').length,
-      format_yaml: parsed.filter((p) => p.format === 'yaml').length,
-    })
-    setPreviews((prev) => {
-      const byName = new Map(prev.map((p) => [p.filename, p]))
-      for (const p of parsed) {
-        byName.set(p.filename, p)
+  const processFiles = useCallback(
+    async (load: () => Promise<{ sources: SourceFile[]; hadFolder: boolean }>) => {
+      setUploadError(null)
+      try {
+        const { sources, hadFolder } = await load()
+        const inputs = await readFilesAsText(sources)
+        if (inputs.length === 0) {
+          if (hadFolder) setUploadError('No JSON or YAML files found in that folder.')
+          return
+        }
+        const parsed = inputs.map((input) => parseFileContent(input))
+        trackEvent('upload_files', {
+          file_count: parsed.length,
+          format_json: parsed.filter((p) => p.format === 'json').length,
+          format_yaml: parsed.filter((p) => p.format === 'yaml').length,
+        })
+        setPreviews((prev) => mergePreviews(prev, parsed))
+      } catch {
+        setUploadError('Could not read those files. Please try again.')
       }
-      return [...byName.values()]
-    })
-  }, [])
+    },
+    [],
+  )
 
-  const validFiles = previewsToTranslationFiles(previews)
-  const canCreate = validFiles.length > 0
+  const issues = useMemo(() => findLanguageIssues(previews), [previews])
+  const validFiles = useMemo(() => previewsToTranslationFiles(previews), [previews])
+  const canCreate = validFiles.length > 0 && issues.size === 0
 
   function createWorkspace() {
     const next = createProject(projectName.trim() || 'Translation project', validFiles)
@@ -76,14 +92,22 @@ export function UploadPage() {
           e.preventDefault()
           setDragOver(true)
         }}
-        onDragLeave={() => setDragOver(false)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragOver(false)
+        }}
         onDrop={(e) => {
           e.preventDefault()
           setDragOver(false)
-          void processFiles(e.dataTransfer.files)
+          const dropped = sourcesFromDrop(e.dataTransfer)
+          void processFiles(() => dropped)
         }}
-        onFiles={(f) => void processFiles(f)}
+        onFiles={(sources, hadFolder) => void processFiles(async () => ({ sources, hadFolder }))}
       />
+      {uploadError && (
+        <p role="alert" className="mt-2 text-center text-[13px] text-rose-700 dark:text-rose-400">
+          {uploadError}
+        </p>
+      )}
 
       <div className="mt-6 space-y-4">
         <div className="space-y-1.5">
@@ -97,52 +121,14 @@ export function UploadPage() {
         </div>
 
         {previews.length > 0 && (
-          <div className="overflow-hidden rounded-lg border border-[hsl(var(--border))]">
-            <table className="w-full text-[13px]">
-              <thead className="bg-[hsl(var(--muted))] text-start">
-                <tr>
-                  <th className="section-label px-3 py-2">File</th>
-                  <th className="section-label px-3 py-2">Language</th>
-                  <th className="section-label px-3 py-2">Format</th>
-                  <th className="section-label px-3 py-2">Keys</th>
-                  <th className="section-label px-3 py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {previews.map((p) => (
-                  <tr key={p.filename} className="border-t border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]/50">
-                    <td className="px-3 py-2 font-mono text-xs">{p.filename}</td>
-                    <td className="px-3 py-2">
-                      <Input
-                        className="h-7 w-24 font-mono text-xs"
-                        value={p.language}
-                        onChange={(e) =>
-                          setPreviews((list) =>
-                            list.map((x) =>
-                              x.filename === p.filename ? { ...x, language: e.target.value } : x,
-                            ),
-                          )
-                        }
-                      />
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge variant="chip">.{p.format}</Badge>
-                    </td>
-                    <td className="px-3 py-2 font-mono text-xs tabular-nums">{p.keyCount}</td>
-                    <td className="px-3 py-2">
-                      {p.errors.length === 0 ? (
-                        <Badge variant="success">Ready</Badge>
-                      ) : (
-                        <Badge variant="danger" title={p.errors.join(', ')}>
-                          Error
-                        </Badge>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ImportPreviewTable
+            previews={previews}
+            issues={issues}
+            onLanguageChange={(id, language) =>
+              setPreviews((list) => list.map((x) => (x.id === id ? { ...x, language } : x)))
+            }
+            onRemove={(id) => setPreviews((list) => list.filter((x) => x.id !== id))}
+          />
         )}
 
         <Button className="w-full" disabled={!canCreate} onClick={createWorkspace}>
@@ -164,37 +150,47 @@ function UploadDropzone({
 }: {
   dragOver: boolean
   onDragOver: (e: DragEvent) => void
-  onDragLeave: () => void
+  onDragLeave: (e: DragEvent) => void
   onDrop: (e: DragEvent) => void
-  onFiles: (files: FileList) => void
+  onFiles: (files: SourceFile[], hadFolder: boolean) => void
 }) {
   return (
-    <label
+    <div
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
       className={cn(
-        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed bg-[hsl(var(--card))] px-6 py-10 transition-colors',
+        'flex flex-col items-center rounded-lg border border-dashed bg-[hsl(var(--card))] pb-8 transition-colors',
         dragOver
           ? 'border-[hsl(var(--ring))] bg-[hsl(var(--muted))]'
           : 'border-[hsl(var(--border))] hover:border-[hsl(var(--foreground))]/30 hover:bg-[hsl(var(--muted))]',
       )}
     >
-      <input
-        type="file"
-        className="sr-only"
-        multiple
-        accept=".json,.yaml,.yml,application/json"
-        onChange={(e) => e.target.files && onFiles(e.target.files)}
-      />
-      <Upload className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
-      <div className="text-center">
-        <p className="text-[13px] font-medium">Drop files here or click to browse</p>
-        <p className="mt-1 flex items-center justify-center gap-1 text-xs text-[hsl(var(--muted-foreground))]">
-          <FileJson className="h-3.5 w-3.5" />
-          Multiple JSON / YAML files supported
-        </p>
-      </div>
-    </label>
+      <label className="flex w-full cursor-pointer flex-col items-center justify-center gap-2 px-6 pb-4 pt-10">
+        <input
+          type="file"
+          className="sr-only"
+          multiple
+          accept=".json,.yaml,.yml,application/json"
+          onChange={(e) => {
+            const sources = sourcesFromFileList(e.target.files ?? [])
+            e.target.value = ''
+            onFiles(sources, false)
+          }}
+        />
+        <Upload className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
+        <div className="text-center">
+          <p className="text-[13px] font-medium">Drop files or a folder here, or click to browse</p>
+          <p className="mt-1 flex items-center justify-center gap-1 text-xs text-[hsl(var(--muted-foreground))]">
+            <FileJson className="h-3.5 w-3.5" />
+            Multiple JSON / YAML files supported
+          </p>
+        </div>
+      </label>
+      <FolderPicker label="Upload folder" onFiles={(files) => onFiles(files, true)} />
+      <p className="mt-2 px-6 text-center text-xs text-[hsl(var(--muted-foreground))]">
+        Folder names set the language, for example <span className="font-mono">de/translations.json</span>
+      </p>
+    </div>
   )
 }
