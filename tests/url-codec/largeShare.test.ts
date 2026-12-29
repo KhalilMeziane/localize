@@ -3,6 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createProject, parseFileContent, previewsToTranslationFiles } from '@/core/import/importFiles'
 import { canonicalJsonString } from '@/core/url-codec/canonical'
 import { buildSharePayload, decodeFragmentToProject, encodeProjectToFragment } from '@/core/url-codec/codec'
+import {
+  BROTLI_PREFIX,
+  brotliToUrl,
+  inflateBrotliFromUrl,
+  supportsBrotli,
+} from '@/core/url-codec/brotli'
+import { CRUSH_PREFIX, crushToUrl, uncrushFromUrl } from '@/core/url-codec/jsonCrushCodec'
+import { LZMA_PREFIX, inflateLzmaFromUrl, lzmaToUrl } from '@/core/url-codec/jsonUrlLzma'
 import { DEFLATE_PREFIX, InflateLimitError, deflateToUrl, inflateFromUrl } from '@/core/url-codec/deflate'
 import { MAX_DECOMPRESSED_CHARS, MAX_ENCODED_CHARS, MAX_SHARE_FILE_BYTES } from '@/core/url-codec/limits'
 import { createShareFile, detectShareFile, findShareFile, readShareFile } from '@/core/url-codec/shareFile'
@@ -37,8 +45,8 @@ describe('deflate links', () => {
   it('round-trips and beats lz-string', async () => {
     const p = project()
     const encoded = await encodeProjectToFragment(p, 'http://localhost')
-    expect(encoded.encoded.startsWith(DEFLATE_PREFIX)).toBe(true)
-    expect(encoded.encoded).toMatch(/^2\.[A-Za-z0-9_-]+$/)
+    expect(/^([2345]\.|[\w!@$*()\-_.])/.test(encoded.encoded)).toBe(true)
+    expect(encoded.encoded).toMatch(/^(2|3|4|5)\./)
     const legacy = compressToEncodedURIComponent(canonicalJsonString(buildSharePayload(p)))
     expect(encoded.encodedLength).toBeLessThan(legacy.length)
 
@@ -51,9 +59,10 @@ describe('deflate links', () => {
 
   it('still opens lz-string links and falls back without CompressionStream', async () => {
     vi.stubGlobal('CompressionStream', undefined)
+    vi.stubGlobal('DecompressionStream', undefined)
     const encoded = await encodeProjectToFragment(project(), 'http://localhost')
     vi.unstubAllGlobals()
-    expect(encoded.encoded.startsWith(DEFLATE_PREFIX)).toBe(false)
+    expect(encoded.encoded).toMatch(/^(2|3|4|5)\./)
     expect((await decodeFragmentToProject(encoded.encoded)).ok).toBe(true)
   })
 
@@ -70,6 +79,81 @@ describe('deflate links', () => {
     const bomb = await deflateToUrl('a'.repeat(MAX_DECOMPRESSED_CHARS + 1))
     expect(bomb.length).toBeLessThan(MAX_ENCODED_CHARS)
     expect(await decodeFragmentToProject(bomb)).toMatchObject({ ok: false, code: 'too_large' })
+  })
+})
+
+describe('brotli links', () => {
+  it('round-trips and beats deflate', async () => {
+    expect(supportsBrotli()).toBe(true)
+    const p = project()
+    const json = canonicalJsonString(buildSharePayload(p))
+    const encoded = await encodeProjectToFragment(p, 'http://localhost')
+    const deflated = await deflateToUrl(json)
+    expect(encoded.encodedLength).toBeLessThan(deflated.length)
+
+    const decoded = await decodeFragmentToProject(encoded.encoded)
+    if (!decoded.ok) throw new Error(decoded.message)
+    for (const f of p.files) {
+      expect(decoded.project.files.find((x) => x.id === f.id)?.translations).toEqual(f.translations)
+    }
+  })
+
+  it('rejects corrupt brotli data', async () => {
+    for (const bad of ['3.', '3.!!!', '3.________']) {
+      expect(await decodeFragmentToProject(bad)).toMatchObject({ ok: false, code: 'decompress_failed' })
+    }
+  })
+
+  it('stops decompressing oversized brotli data', async () => {
+    await expect(
+      inflateBrotliFromUrl(await brotliToUrl('a'.repeat(100_000)), 1_000),
+    ).rejects.toBeInstanceOf(InflateLimitError)
+    const bomb = await brotliToUrl('a'.repeat(MAX_DECOMPRESSED_CHARS + 1))
+    expect(bomb.length).toBeLessThan(MAX_ENCODED_CHARS)
+    expect(await decodeFragmentToProject(bomb)).toMatchObject({ ok: false, code: 'too_large' })
+  })
+})
+
+describe('json-url lzma links', () => {
+  it('round-trips through the share codec', async () => {
+    const p = project()
+    const json = canonicalJsonString(buildSharePayload(p))
+    const encoded = await encodeProjectToFragment(p, 'http://localhost')
+    const lzma = await lzmaToUrl(json)
+    expect((await decodeFragmentToProject(lzma)).ok).toBe(true)
+    expect(encoded.encodedLength).toBeLessThanOrEqual(lzma.length)
+
+    const decoded = await decodeFragmentToProject(encoded.encoded)
+    if (!decoded.ok) throw new Error(decoded.message)
+    expect(decoded.project.files).toHaveLength(p.files.length)
+  })
+
+  it('rejects corrupt lzma payloads', async () => {
+    for (const bad of ['4.', '4.!!!']) {
+      expect(await decodeFragmentToProject(bad)).toMatchObject({ ok: false, code: 'decompress_failed' })
+    }
+  })
+
+  it('honors inflate limits', async () => {
+    const padded = canonicalJsonString(buildSharePayload(project({ pad: 'a'.repeat(50_000) })))
+    await expect(inflateLzmaFromUrl(await lzmaToUrl(padded), 1_000)).rejects.toBeInstanceOf(InflateLimitError)
+  })
+})
+
+describe('jsoncrush links', () => {
+  it('round-trips small payloads', async () => {
+    const p = project()
+    const json = canonicalJsonString(buildSharePayload(p))
+    const crushed = crushToUrl(json)
+    expect(crushed.startsWith(CRUSH_PREFIX)).toBe(true)
+    expect(uncrushFromUrl(crushed, json.length + 1)).toBe(json)
+    expect((await decodeFragmentToProject(crushed)).ok).toBe(true)
+  })
+
+  it('rejects corrupt crush payloads', async () => {
+    const bad = await decodeFragmentToProject('5.!!!')
+    expect(bad.ok).toBe(false)
+    if (!bad.ok) expect(['decompress_failed', 'parse_failed']).toContain(bad.code)
   })
 })
 

@@ -6,7 +6,7 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { localizeSeoPlugin } from './vite.seo.ts'
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     tailwindcss(),
@@ -49,7 +49,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,wasm,webmanifest}'],
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [
           /^\/sitemap\.xml$/,
@@ -65,6 +65,22 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
+      'brotli-wasm': path.resolve(
+        __dirname,
+        mode === 'test'
+          ? 'node_modules/brotli-wasm/index.node.js'
+          : 'node_modules/brotli-wasm/index.browser.js',
+      ),
+      ...(mode === 'test'
+        ? {
+            'json-url': path.resolve(__dirname, 'node_modules/json-url/dist/node/index.js'),
+          }
+        : {
+            'json-url': path.resolve(
+              __dirname,
+              'node_modules/json-url/dist/browser/json-url-single.js',
+            ),
+          }),
     },
   },
   test: {
@@ -73,4 +89,4 @@ export default defineConfig({
     setupFiles: ['./tests/setup.ts'],
     include: ['tests/**/*.{test,spec}.ts', 'tests/**/*.{test,spec}.tsx'],
   },
-})
+}))

@@ -1,8 +1,14 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import type { SharePayloadV1, TranslationProject } from '@/core/models/translation'
 import { canonicalJsonString, canonicalizePayload, sha256Hex } from './canonical'
+import { BROTLI_PREFIX, brotliToUrl, inflateBrotliFromUrl, supportsBrotli } from './brotli'
 import { DEFLATE_PREFIX, InflateLimitError, deflateToUrl, inflateFromUrl, supportsDeflate } from './deflate'
+import { CRUSH_PREFIX, crushToUrl, supportsJsonCrush, uncrushFromUrl } from './jsonCrushCodec'
+import { LZMA_PREFIX, inflateLzmaFromUrl, lzmaToUrl, supportsJsonUrlLzma } from './jsonUrlLzma'
 import {
+  CRUSH_MAX_JSON_CHARS,
+  LZMA_ENCODE_TIMEOUT_MS,
+  LZMA_MAX_JSON_CHARS,
   MAX_DECOMPRESSED_CHARS,
   MAX_ENCODED_CHARS,
   getSizeTier,
@@ -15,12 +21,37 @@ const FRAGMENT_PREFIX = 'data='
 const LZ_COMPARE_MAX_CHARS = 20_000
 const TOO_LARGE_MESSAGE = 'Decompressed project exceeds size limit (possible decompression bomb).'
 
+function shortest(...candidates: string[]): string {
+  return candidates.reduce((a, b) => (b.length < a.length ? b : a))
+}
+
+function withTimeout(promise: Promise<string>, ms: number): Promise<string | null> {
+  return Promise.race([
+    promise,
+    new Promise<null>((resolve) => {
+      setTimeout(() => resolve(null), ms)
+    }),
+  ]).catch(() => null)
+}
+
 async function compress(json: string): Promise<string> {
-  if (!supportsDeflate()) return compressToEncodedURIComponent(json)
-  const deflated = await deflateToUrl(json)
-  if (json.length > LZ_COMPARE_MAX_CHARS) return deflated
-  const legacy = compressToEncodedURIComponent(json)
-  return legacy.length < deflated.length ? legacy : deflated
+  const pending: Promise<string | null>[] = []
+  const len = json.length
+  if (supportsBrotli()) pending.push(brotliToUrl(json).catch(() => null))
+  if (supportsDeflate()) pending.push(deflateToUrl(json).catch(() => null))
+  if (supportsJsonUrlLzma() && len <= LZMA_MAX_JSON_CHARS) {
+    pending.push(withTimeout(lzmaToUrl(json), LZMA_ENCODE_TIMEOUT_MS))
+  }
+  if (supportsJsonCrush() && len <= CRUSH_MAX_JSON_CHARS) {
+    pending.push(Promise.resolve(crushToUrl(json)))
+  }
+
+  const candidates = (await Promise.all(pending)).filter((c): c is string => c !== null)
+  if (candidates.length === 0) return compressToEncodedURIComponent(json)
+  if (json.length <= LZ_COMPARE_MAX_CHARS) {
+    candidates.push(compressToEncodedURIComponent(json))
+  }
+  return shortest(...candidates)
 }
 
 export interface EncodeResult {
@@ -121,9 +152,17 @@ export async function decodeFragmentToProject(encoded: string): Promise<DecodeRe
 
   let decompressed: string | null
   try {
-    decompressed = encoded.startsWith(DEFLATE_PREFIX)
-      ? await inflateFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
-      : decompressFromEncodedURIComponent(encoded)
+    if (encoded.startsWith(CRUSH_PREFIX)) {
+      decompressed = uncrushFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
+    } else if (encoded.startsWith(LZMA_PREFIX)) {
+      decompressed = await inflateLzmaFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
+    } else if (encoded.startsWith(BROTLI_PREFIX)) {
+      decompressed = await inflateBrotliFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
+    } else if (encoded.startsWith(DEFLATE_PREFIX)) {
+      decompressed = await inflateFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
+    } else {
+      decompressed = decompressFromEncodedURIComponent(encoded)
+    }
   } catch (e) {
     if (e instanceof InflateLimitError) return { ok: false, code: 'too_large', message: TOO_LARGE_MESSAGE }
     decompressed = null

@@ -10,6 +10,13 @@ export const MAX_DECOMPRESSED_CHARS = 10 * 1024 * 1024
 export const MAX_SHARE_FILE_MB = 25
 export const MAX_SHARE_FILE_BYTES = MAX_SHARE_FILE_MB * 1024 * 1024
 
+/** JSONCrush runs synchronously — only try on small canonical JSON */
+export const CRUSH_MAX_JSON_CHARS = 15_000
+/** json-url LZMA is slow on large inputs — skip above this (Brotli/deflate still run) */
+export const LZMA_MAX_JSON_CHARS = 25_000
+/** Give LZMA at most this long so Generate link does not freeze the tab */
+export const LZMA_ENCODE_TIMEOUT_MS = 12_000
+
 export type SizeTier = 'ok' | 'warn' | 'strong-warn' | 'blocked'
 
 export function getSizeTier(encodedLength: number): SizeTier {
@@ -28,7 +35,7 @@ export function sizeTierMessage(tier: SizeTier, encodedLength: number): string |
       return 'This URL may exceed limits in some browsers. A share file is safer for very large projects.'
     case 'warn':
       if (encodedLength > SIZE_WARN_MAX) {
-        return 'Long URL — some chat apps may truncate links.'
+        return 'Long URL some chat apps may truncate links.'
       }
       return 'URL may be truncated in email or Slack. Works in most modern browsers.'
     default:

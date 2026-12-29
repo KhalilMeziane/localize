@@ -100,7 +100,7 @@ Workspace (\`/workspace\`) and compare (\`/compare\`) routes are application she
 
 ## Sharing limits
 
-Share encoding uses canonical JSON, optional SHA-256 checksum, and deflate compression with URL-safe base64 in \`#data=2.\`. Older \`#data=\` links compressed with lz-string still open. A \`.localize.json\` share file holds the same payload as plain JSON.
+Share encoding uses canonical JSON, optional SHA-256 checksum, and the shortest of JSONCrush (\`#data=5.\`), json-url LZMA (\`#data=4.\`), Brotli (\`#data=3.\`), deflate (\`#data=2.\`), or lz-string (\`#data=\`). Older links still open. A \`.localize.json\` share file holds the same payload as plain JSON.
 
 ${limits}
 

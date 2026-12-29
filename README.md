@@ -7,6 +7,7 @@ Privacy-first translation workspace. All translation data stays in the browser. 
 - `npm run dev` — local development
 - `npm run build` — production build
 - `npm run test` — unit/integration tests (Vitest)
+- `npm run test:codecs` — compare Brotli/deflate vs JSONCrush and json-url (LZMA) on share payloads
 - `npm run test:e2e` — Playwright share workflow
 - `npm run lint` — oxlint
 
@@ -20,10 +21,10 @@ Privacy-first translation workspace. All translation data stays in the browser. 
 1. JSON payload `SharePayloadV1` (version `1`, format `translation-project`)
 2. Canonical JSON (sorted keys)
 3. Optional SHA-256 checksum
-4. `CompressionStream('deflate-raw')` plus URL-safe base64
-5. Fragment: `#data=2.<payload>`
+4. Pick the shortest of **json-url (LZMA)** (`4.`), **JSONCrush** (`5.`), **Brotli** (`3.`), **deflate** (`2.`), or—for small payloads—**lz-string** (no prefix)
+5. Decode order: `5.` → `4.` → `3.` → `2.` → lz-string legacy
 
-Older links use `lz-string` `compressToEncodedURIComponent` in `#data=<payload>`. They still open, and new links fall back to that format when deflate is unavailable or, for small payloads, when `lz-string` is shorter.
+Older `#data=` links still open. New links use whichever codec is shortest for that project.
 
 ### Size limits (`src/core/url-codec/limits.ts`)
 
