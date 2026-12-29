@@ -27,6 +27,7 @@ import {
   type SourceFile,
 } from '@/core/import/importFiles'
 import type { TranslationFile } from '@/core/models/translation'
+import { findShareFile } from '@/core/url-codec/shareFile'
 import { computeProjectStats } from '@/core/statistics/projectStats'
 import { trackEvent } from '@/analytics/ga'
 import { useProjectStore } from '@/store/projectStore'
@@ -105,6 +106,10 @@ export function WorkspacePage() {
     if (files.length === 0) return
     let previews: ParsedFilePreview[]
     try {
+      if (await findShareFile(files)) {
+        alert('This is a Localize share file. Open it from the upload page to load the whole project.')
+        return
+      }
       previews = (await readFilesAsText(files)).map((i) => parseFileContent(i))
     } catch {
       alert('Could not read those files. Please try again.')

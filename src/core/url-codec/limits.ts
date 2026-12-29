@@ -6,6 +6,9 @@ export const SIZE_STRONG_WARN_MAX = 80_000
 export const MAX_ENCODED_CHARS = 100_000
 /** Max decompressed JSON string length (UTF-16 code units, approximation) */
 export const MAX_DECOMPRESSED_CHARS = 10 * 1024 * 1024
+/** Max size of a downloaded or opened share file */
+export const MAX_SHARE_FILE_MB = 25
+export const MAX_SHARE_FILE_BYTES = MAX_SHARE_FILE_MB * 1024 * 1024
 
 export type SizeTier = 'ok' | 'warn' | 'strong-warn' | 'blocked'
 
@@ -20,9 +23,9 @@ export function getSizeTier(encodedLength: number): SizeTier {
 export function sizeTierMessage(tier: SizeTier, encodedLength: number): string | null {
   switch (tier) {
     case 'blocked':
-      return `Payload is too large (${encodedLength.toLocaleString()} encoded characters). Maximum is ${MAX_ENCODED_CHARS.toLocaleString()}. Reduce keys or split languages.`
+      return `Payload is too large (${encodedLength.toLocaleString()} encoded characters). Maximum is ${MAX_ENCODED_CHARS.toLocaleString()}. Share it as a file instead.`
     case 'strong-warn':
-      return 'This URL may exceed limits in some browsers. Prefer exporting files for very large projects.'
+      return 'This URL may exceed limits in some browsers. A share file is safer for very large projects.'
     case 'warn':
       if (encodedLength > SIZE_WARN_MAX) {
         return 'Long URL — some chat apps may truncate links.'

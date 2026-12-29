@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { Upload } from 'lucide-react'
+import { useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -6,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { diffProjects } from '@/core/compare/diffProjects'
 import { decodeFragmentToProject, parseHashFragment } from '@/core/url-codec/codec'
+import { readShareFile } from '@/core/url-codec/shareFile'
 import { trackEvent } from '@/analytics/ga'
 import { useProjectStore } from '@/store/projectStore'
 import type { TranslationProject } from '@/core/models/translation'
@@ -22,8 +24,29 @@ export function ComparePage() {
   const [kindFilter, setKindFilter] = useState<string>('all')
   const [langFilter, setLangFilter] = useState<string>('all')
 
+  const [fileName, setFileName] = useState<string | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  async function loadFile(file: File) {
+    setError(null)
+    setFileName(null)
+    try {
+      const result = await readShareFile(file)
+      if (!result.ok) throw new Error(result.message)
+      setProjectB(result.project)
+      setFileName(file.name)
+      setUrlB('')
+      setLangFilter('all')
+      trackEvent('compare_snapshots', { file_count: result.project.files.length })
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load share file')
+      setProjectB(null)
+    }
+  }
+
   async function loadB() {
     setError(null)
+    setFileName(null)
     let fragment = urlB.trim()
     try {
       if (fragment.includes('#')) {
@@ -83,7 +106,28 @@ export function ComparePage() {
           placeholder="https://example.com/workspace#data=..."
           className="font-mono text-xs"
         />
-        <Button onClick={loadB}>Load snapshot B</Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button onClick={loadB}>Load snapshot B</Button>
+          <Button variant="outline" onClick={() => fileInput.current?.click()}>
+            <Upload />
+            Load share file
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            hidden
+            accept=".json,application/json"
+            data-testid="compare-file-input"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (file) void loadFile(file)
+            }}
+          />
+          {fileName && (
+            <span className="break-all text-[13px] text-[hsl(var(--muted-foreground))]">Loaded {fileName}</span>
+          )}
+        </div>
         {error && <p className="text-[13px] text-rose-700 dark:text-rose-400">{error}</p>}
       </div>
 
@@ -127,7 +171,7 @@ function CompareHeader() {
       <div>
         <h1 className="text-xl font-semibold tracking-tight">Compare versions</h1>
         <p className="mt-1 text-[13px] text-[hsl(var(--muted-foreground))]">
-          Client-side diff between your workspace and another share URL snapshot.
+          Client-side diff between your workspace and a snapshot from a share URL or share file.
         </p>
       </div>
       <Button variant="outline" asChild>

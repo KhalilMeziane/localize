@@ -98,9 +98,9 @@ Full notice: ${absoluteUrl(origin, '/privacy')} (markdown: ${absoluteUrl(origin,
 
 Workspace (\`/workspace\`) and compare (\`/compare\`) routes are application shells. They are not independent documents and should not be cited as product pages.
 
-## Share URL limits
+## Sharing limits
 
-Share encoding uses canonical JSON, optional SHA-256 checksum, and lz-string compression in \`#data=\`.
+Share encoding uses canonical JSON, optional SHA-256 checksum, and deflate compression with URL-safe base64 in \`#data=2.\`. Older \`#data=\` links compressed with lz-string still open. A \`.localize.json\` share file holds the same payload as plain JSON.
 
 ${limits}
 

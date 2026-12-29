@@ -1,6 +1,6 @@
 # Localize — Serverless Translation Management
 
-Privacy-first translation workspace. All translation data stays in the browser. Projects are shared via URL fragments (`#data=...`), not server storage.
+Privacy-first translation workspace. All translation data stays in the browser. Projects are shared via URL fragments (`#data=...`) or downloaded share files, not server storage.
 
 ## Commands
 
@@ -20,8 +20,10 @@ Privacy-first translation workspace. All translation data stays in the browser. 
 1. JSON payload `SharePayloadV1` (version `1`, format `translation-project`)
 2. Canonical JSON (sorted keys)
 3. Optional SHA-256 checksum
-4. `lz-string` `compressToEncodedURIComponent`
-5. Fragment: `#data=<payload>`
+4. `CompressionStream('deflate-raw')` plus URL-safe base64
+5. Fragment: `#data=2.<payload>`
+
+Older links use `lz-string` `compressToEncodedURIComponent` in `#data=<payload>`. They still open, and new links fall back to that format when deflate is unavailable or, for small payloads, when `lz-string` is shorter.
 
 ### Size limits (`src/core/url-codec/limits.ts`)
 
@@ -29,9 +31,13 @@ Privacy-first translation workspace. All translation data stays in the browser. 
 |------|---------------|--------|
 | Chat-safe | &lt; 2,000 | Email/Slack friendly |
 | Browser practical | up to ~32,000 | Modern browsers |
-| Hard max | 100,000 | Share refused, no truncation |
+| Hard max | 100,000 | No link is created; the dialog offers a share file |
 
 Max decompressed JSON: **10 MiB** (decompression bomb guard).
+
+## Share files
+
+`src/core/url-codec/shareFile.ts` writes the same `SharePayloadV1` as plain JSON in `<project>.localize.json`, up to **25 MB**. Dropping the file on the upload page saves it as a new workspace. The Compare page can load one as the second snapshot.
 
 ## Privacy
 
@@ -47,7 +53,7 @@ Max decompressed JSON: **10 MiB** (decompression bomb guard).
 
 ## Known limitations
 
-- URL length limits practical project size for chat sharing
+- URL length limits practical project size for chat sharing; larger projects need a share file
 - Each share link is a snapshot (no live sync)
 - Non-string leaf values edited as JSON text when needed
 

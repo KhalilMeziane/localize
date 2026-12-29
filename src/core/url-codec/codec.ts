@@ -1,6 +1,7 @@
 import { compressToEncodedURIComponent, decompressFromEncodedURIComponent } from 'lz-string'
 import type { SharePayloadV1, TranslationProject } from '@/core/models/translation'
 import { canonicalJsonString, canonicalizePayload, sha256Hex } from './canonical'
+import { DEFLATE_PREFIX, InflateLimitError, deflateToUrl, inflateFromUrl, supportsDeflate } from './deflate'
 import {
   MAX_DECOMPRESSED_CHARS,
   MAX_ENCODED_CHARS,
@@ -10,6 +11,17 @@ import {
 import { sharePayloadV1Schema } from './schema'
 
 const FRAGMENT_PREFIX = 'data='
+/** lz-string can only beat deflate on small inputs and is slow on large ones. */
+const LZ_COMPARE_MAX_CHARS = 20_000
+const TOO_LARGE_MESSAGE = 'Decompressed project exceeds size limit (possible decompression bomb).'
+
+async function compress(json: string): Promise<string> {
+  if (!supportsDeflate()) return compressToEncodedURIComponent(json)
+  const deflated = await deflateToUrl(json)
+  if (json.length > LZ_COMPARE_MAX_CHARS) return deflated
+  const legacy = compressToEncodedURIComponent(json)
+  return legacy.length < deflated.length ? legacy : deflated
+}
 
 export interface EncodeResult {
   encoded: string
@@ -63,7 +75,7 @@ export async function encodeProjectToFragment(
     jsonForChecksum = canonicalJsonString(payload)
   }
   const decompressedLength = jsonForChecksum.length
-  const encoded = compressToEncodedURIComponent(jsonForChecksum)
+  const encoded = await compress(jsonForChecksum)
   const encodedLength = encoded.length
   const tier = getSizeTier(encodedLength)
 
@@ -107,7 +119,15 @@ export async function decodeFragmentToProject(encoded: string): Promise<DecodeRe
     }
   }
 
-  const decompressed = decompressFromEncodedURIComponent(encoded)
+  let decompressed: string | null
+  try {
+    decompressed = encoded.startsWith(DEFLATE_PREFIX)
+      ? await inflateFromUrl(encoded, MAX_DECOMPRESSED_CHARS)
+      : decompressFromEncodedURIComponent(encoded)
+  } catch (e) {
+    if (e instanceof InflateLimitError) return { ok: false, code: 'too_large', message: TOO_LARGE_MESSAGE }
+    decompressed = null
+  }
   if (decompressed === null || decompressed === '') {
     return {
       ok: false,
@@ -120,7 +140,7 @@ export async function decodeFragmentToProject(encoded: string): Promise<DecodeRe
     return {
       ok: false,
       code: 'too_large',
-      message: 'Decompressed project exceeds size limit (possible decompression bomb).',
+      message: TOO_LARGE_MESSAGE,
     }
   }
 
@@ -130,7 +150,11 @@ export async function decodeFragmentToProject(encoded: string): Promise<DecodeRe
   } catch {
     return { ok: false, code: 'parse_failed', message: 'Project data is not valid JSON.' }
   }
+  return validateSharePayload(parsed)
+}
 
+/** Validates a parsed share payload from a link or a share file. */
+export async function validateSharePayload(parsed: unknown): Promise<DecodeResult | DecodeError> {
   const version = (parsed as { version?: number })?.version
   if (version !== undefined && version !== 1) {
     return {
@@ -157,7 +181,7 @@ export async function decodeFragmentToProject(encoded: string): Promise<DecodeRe
       return {
         ok: false,
         code: 'checksum_mismatch',
-        message: 'Project data integrity check failed. The link may be corrupted.',
+        message: 'Project data integrity check failed. The data may be corrupted.',
       }
     }
   }

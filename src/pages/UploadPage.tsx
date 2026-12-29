@@ -21,6 +21,7 @@ import { FolderPicker } from '@/components/import/FolderPicker'
 import { ImportPreviewTable } from '@/components/import/ImportPreviewTable'
 import { WorkspaceList } from '@/components/workspace/WorkspaceList'
 import { stripShareHash } from '@/core/url-codec/hash'
+import { findShareFile } from '@/core/url-codec/shareFile'
 import { useProjectStore } from '@/store/projectStore'
 import { trackEvent } from '@/analytics/ga'
 import { ProductFaq } from '@/components/seo/ProductFaq'
@@ -39,6 +40,20 @@ export function UploadPage() {
       setUploadError(null)
       try {
         const { sources, hadFolder } = await load()
+        const shared = await findShareFile(sources)
+        if (shared) {
+          if (sources.length > 1) {
+            setUploadError('Open a share file on its own, without other files.')
+          } else if (!shared.ok) {
+            setUploadError(shared.message)
+          } else {
+            setProject(shared.project)
+            trackEvent('open_share_file', { file_count: shared.project.files.length })
+            stripShareHash()
+            navigate('/workspace')
+          }
+          return
+        }
         const inputs = await readFilesAsText(sources)
         if (inputs.length === 0) {
           if (hadFolder) setUploadError('No JSON or YAML files found in that folder.')
@@ -55,7 +70,7 @@ export function UploadPage() {
         setUploadError('Could not read those files. Please try again.')
       }
     },
-    [],
+    [navigate, setProject],
   )
 
   const issues = useMemo(() => findLanguageIssues(previews), [previews])
@@ -183,7 +198,7 @@ function UploadDropzone({
           <p className="text-[13px] font-medium">Drop files or a folder here, or click to browse</p>
           <p className="mt-1 flex items-center justify-center gap-1 text-xs text-[hsl(var(--muted-foreground))]">
             <FileJson className="h-3.5 w-3.5" />
-            Multiple JSON / YAML files supported
+            JSON / YAML files and Localize share files supported
           </p>
         </div>
       </label>

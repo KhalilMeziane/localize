@@ -47,6 +47,6 @@ export async function exportProjectAsZip(project: TranslationProject): Promise<v
   URL.revokeObjectURL(url)
 }
 
-function sanitizeFilename(name: string): string {
+export function sanitizeFilename(name: string): string {
   return name.replace(/[<>:"/\\|?*]/g, '_').trim()
 }

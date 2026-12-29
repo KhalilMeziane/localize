@@ -3,7 +3,7 @@ export const PRODUCT_NAME = 'Localize'
 export const PRODUCT_TAGLINE = 'Privacy-first JSON & YAML translation workspace'
 
 export const PRODUCT_SUMMARY =
-  'Privacy-first translation workspace for JSON and YAML locale files. Runs entirely in the browser. No server stores translation data. Projects are shared as URL fragments (`#data=...`).'
+  'Privacy-first translation workspace for JSON and YAML locale files. Runs entirely in the browser. No server stores translation data. Projects are shared as URL fragments (`#data=...`) or as downloaded share files.'
 
 export const PRODUCT_DESCRIPTION =
   'Edit JSON and YAML translation files in your browser. Compare locales, export projects, and share snapshots via URL. Nothing is stored on a server.'
@@ -20,16 +20,17 @@ export const FORMATS = [
 export const FEATURES = [
   'Nested JSON and YAML locale editing in the browser',
   'Missing-key, modified, and completion statistics',
-  'Client-side snapshot compare from a second share URL',
+  'Client-side snapshot compare from a second share URL or share file',
   'Export individual files or a ZIP of the project',
   'Share snapshots via the URL fragment (`#data=...`); the hash is not sent to the origin',
+  'Share larger projects as a downloadable .localize.json file that opens on the upload page',
   'Multiple workspaces saved in this browser with IndexedDB, each deletable at any time',
   'Installable as a Progressive Web App; the service worker caches the app shell, not translation payloads',
 ] as const
 
 export const PRIVACY_FACTS = [
   'Translation file contents are not uploaded to a Localize backend.',
-  'Share links encode a compressed snapshot in the URL hash. Anyone with the link can read that snapshot; the link is not a secret.',
+  'Share links encode a compressed snapshot in the URL hash. Anyone with the link can read that snapshot; the link is not a secret. Share files are created and opened on the device.',
   'Saved workspaces persist in this browser via IndexedDB. Delete a workspace to remove it.',
   'When Google Analytics is configured, page views and feature events (upload, share, export) go to Google. File contents, project names, and share hashes are not included.',
   'Optional support via Ko-fi is processed by that service. Localize does not receive card details.',
@@ -38,7 +39,8 @@ export const PRIVACY_FACTS = [
 export const SHARE_LIMITS = [
   { tier: 'Chat-safe', detail: 'Under about 2,000 encoded characters — email and Slack friendly.' },
   { tier: 'Browser practical', detail: 'Up to about 32,000 encoded characters in modern browsers.' },
-  { tier: 'Hard maximum', detail: '100,000 encoded characters. Larger projects must be exported as files, not shared as URLs.' },
+  { tier: 'Hard maximum', detail: '100,000 encoded characters. Larger projects are shared as a file.' },
+  { tier: 'Share file', detail: 'Up to 25 MB per .localize.json share file.' },
   { tier: 'Decompression guard', detail: 'Decoded JSON is refused above 10 MiB to block decompression bombs.' },
 ] as const
 
@@ -57,7 +59,7 @@ export const HOW_TO_STEPS = [
   },
   {
     name: 'Export files or share a snapshot',
-    text: 'Export JSON/YAML files or a ZIP. Or generate a share URL whose #data= fragment holds a compressed snapshot. Compare another snapshot on the Compare screen.',
+    text: 'Export JSON/YAML files or a ZIP. Or generate a share URL whose #data= fragment holds a compressed snapshot, or download a share file for larger projects. Compare another snapshot on the Compare screen.',
   },
 ] as const
 
@@ -65,7 +67,7 @@ export const FAQS = [
   {
     question: 'Does Localize store translations on a server?',
     answer:
-      'No. Translation files stay in your browser. Shared projects are encoded in the URL fragment and are not sent to a backend.',
+      'No. Translation files stay in your browser. Shared projects are encoded in the URL fragment or saved to a share file on your device. Neither is sent to a backend.',
   },
   {
     question: 'Which file formats does Localize support?',
@@ -75,6 +77,11 @@ export const FAQS = [
     question: 'How does sharing a project work?',
     answer:
       'A snapshot of your project is compressed into the URL hash (#data=...). Anyone with the link can open that snapshot. The link is not secret.',
+  },
+  {
+    question: 'How do I share a project that is too large for a link?',
+    answer:
+      'Choose Download share file in the Share dialog and send the .localize.json file. The recipient drops it on the Localize upload page to open the whole project. Share files can be up to 25 MB.',
   },
   {
     question: 'Does Localize translate text automatically?',
@@ -118,8 +125,8 @@ export const PRIVACY_SECTIONS = [
     body: 'Your workspaces are saved in this browser with IndexedDB so you can continue later. Theme preference may also stay on the device. Delete a workspace from the workspace switcher or the saved workspaces list to remove it from this browser.',
   },
   {
-    heading: 'Share links',
-    body: 'If you generate a share link, a compressed snapshot is placed in the URL fragment (#data=...). That fragment is not sent to the Localize origin in the HTTP request. Anyone who has the link can read the snapshot. Treat share URLs as public, not secret.',
+    heading: 'Share links and share files',
+    body: 'If you generate a share link, a compressed snapshot is placed in the URL fragment (#data=...). That fragment is not sent to the Localize origin in the HTTP request. Anyone who has the link can read the snapshot. Treat share URLs as public, not secret. If you download a share file, it is created on your device and holds the same snapshot unencrypted. Opening a share file happens in the browser and saves the project as a workspace there.',
   },
   {
     heading: 'Google Analytics',
