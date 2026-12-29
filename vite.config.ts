@@ -1,0 +1,76 @@
+/// <reference types="vitest/config" />
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import path from 'node:path'
+import { defineConfig } from 'vite'
+import { VitePWA } from 'vite-plugin-pwa'
+import { localizeSeoPlugin } from './vite.seo.ts'
+
+export default defineConfig({
+  plugins: [
+    react(),
+    tailwindcss(),
+    localizeSeoPlugin(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.svg', 'og.png', 'apple-touch-icon.png'],
+      manifest: {
+        id: '/',
+        name: 'Localize',
+        short_name: 'Localize',
+        description:
+          'Privacy-first translation workspace for JSON and YAML locale files. Runs entirely in the browser.',
+        start_url: '/',
+        scope: '/',
+        display: 'standalone',
+        background_color: '#F9F9F9',
+        theme_color: '#FA5D19',
+        lang: 'en',
+        categories: ['productivity', 'developer'],
+        icons: [
+          {
+            src: 'pwa-192x192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'pwa-512x512-maskable.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2,webmanifest}'],
+        navigateFallback: 'index.html',
+        navigateFallbackDenylist: [
+          /^\/sitemap\.xml$/,
+          /^\/robots\.txt$/,
+          /^\/llms\.txt$/,
+          /^\/llms-full\.txt$/,
+          /^\/index\.md$/,
+          /^\/privacy\.md$/,
+        ],
+      },
+    }),
+  ],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  test: {
+    globals: true,
+    environment: 'jsdom',
+    setupFiles: ['./tests/setup.ts'],
+    include: ['tests/**/*.{test,spec}.ts', 'tests/**/*.{test,spec}.tsx'],
+  },
+})

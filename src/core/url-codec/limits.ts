@@ -1,0 +1,34 @@
+/** Encoded payload length (chars after compression) — chat/email safe tier */
+export const SIZE_INFO_MAX = 2_000
+export const SIZE_WARN_MAX = 32_000
+export const SIZE_STRONG_WARN_MAX = 80_000
+/** Hard refusal to generate share URL */
+export const MAX_ENCODED_CHARS = 100_000
+/** Max decompressed JSON string length (UTF-16 code units, approximation) */
+export const MAX_DECOMPRESSED_CHARS = 10 * 1024 * 1024
+
+export type SizeTier = 'ok' | 'warn' | 'strong-warn' | 'blocked'
+
+export function getSizeTier(encodedLength: number): SizeTier {
+  if (encodedLength > MAX_ENCODED_CHARS) return 'blocked'
+  if (encodedLength > SIZE_STRONG_WARN_MAX) return 'strong-warn'
+  if (encodedLength > SIZE_WARN_MAX) return 'warn'
+  if (encodedLength > SIZE_INFO_MAX) return 'warn'
+  return 'ok'
+}
+
+export function sizeTierMessage(tier: SizeTier, encodedLength: number): string | null {
+  switch (tier) {
+    case 'blocked':
+      return `Payload is too large (${encodedLength.toLocaleString()} encoded characters). Maximum is ${MAX_ENCODED_CHARS.toLocaleString()}. Reduce keys or split languages.`
+    case 'strong-warn':
+      return 'This URL may exceed limits in some browsers. Prefer exporting files for very large projects.'
+    case 'warn':
+      if (encodedLength > SIZE_WARN_MAX) {
+        return 'Long URL — some chat apps may truncate links.'
+      }
+      return 'URL may be truncated in email or Slack. Works in most modern browsers.'
+    default:
+      return null
+  }
+}

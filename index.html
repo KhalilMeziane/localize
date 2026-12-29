@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Localize Privacy-first JSON &amp; YAML translation workspace</title>
+    <meta
+      name="description"
+      content="Edit JSON and YAML translation files in your browser. Compare locales, export projects, and share snapshots via URL. Nothing is stored on a server."
+    />
+    <meta
+      name="keywords"
+      content="translation management, i18n, localization, JSON, YAML, locale editor, privacy-first, client-side"
+    />
+    <meta name="author" content="Localize" />
+    <meta name="application-name" content="Localize" />
+    <meta name="robots" content="index, follow" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FA5D19" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0E0E0E" media="(prefers-color-scheme: dark)" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Localize" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+    <link rel="canonical" href="" />
+    <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
+    <link rel="describedby" href="/llms.txt" />
+    <link rel="alternate" type="text/markdown" title="Markdown" href="/index.md" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Localize" />
+    <meta property="og:title" content="Localize — Privacy-first translation workspace" />
+    <meta
+      property="og:description"
+      content="Edit JSON and YAML locale files in the browser. Share snapshots via URL. No server storage."
+    />
+    <meta property="og:url" content="/" />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Localize — privacy-first translation workspace" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Localize — Privacy-first translation workspace" />
+    <meta
+      name="twitter:description"
+      content="Edit JSON and YAML locale files in the browser. Share snapshots via URL. No server storage."
+    />
+    <meta name="twitter:image" content="/og.png" />
+    <meta name="twitter:image:alt" content="Localize — privacy-first translation workspace" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebApplication",
+            "name": "Localize",
+            "alternateName": "Localize translation workspace",
+            "url": "/",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "inLanguage": "en",
+            "description": "Privacy-first translation workspace for JSON and YAML locale files. Edit, compare, export, and share snapshots entirely in the browser.",
+            "featureList": [
+              "JSON and YAML locale editing",
+              "Missing-key and completion stats",
+              "Client-side version compare",
+              "Export files or ZIP",
+              "Share snapshots via URL fragment",
+              "No server-side storage of translation data"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "Localize",
+            "url": "/",
+            "description": "Privacy-first JSON and YAML translation workspace that runs in the browser."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Does Localize store translations on a server?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Translation files stay in your browser. Shared projects are encoded in the URL fragment and are not sent to a backend."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Which file formats does Localize support?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Localize currently supports JSON (.json) and YAML (.yaml, .yml) translation files."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does sharing a project work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "A snapshot of your project is compressed into the URL hash (#data=...). Anyone with the link can open that snapshot. The link is not secret."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+    <script>
+      (function () {
+        var origin = window.location.origin
+        document
+          .querySelectorAll('meta[property="og:url"], meta[property="og:image"], meta[name="twitter:image"]')
+          .forEach(function (el) {
+            var value = el.getAttribute('content')
+            if (value && value.charAt(0) === '/') el.setAttribute('content', origin + value)
+          })
+        var canonical = document.querySelector('link[rel="canonical"]')
+        if (canonical) canonical.setAttribute('href', origin + '/')
+        var jsonLd = document.querySelector('script[type="application/ld+json"]')
+        if (jsonLd && jsonLd.textContent) {
+          jsonLd.textContent = jsonLd.textContent
+            .replaceAll('"url": "/"', '"url": "' + origin + '/"')
+            .replaceAll('"/#', '"' + origin + '/#')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>
+      <main>
+        <h1>Localize — Privacy-first JSON &amp; YAML translation workspace</h1>
+        <p>
+          Edit JSON and YAML locale files in your browser. Compare languages, export projects, and share snapshots via
+          URL. Translation data is not stored on a server.
+        </p>
+        <p>
+          Localize is not Lokalise, Crowdin, Phrase, or Transifex. It is a serverless, in-browser workspace. It does not
+          machine-translate strings.
+        </p>
+        <p>Supported formats: .json, .yaml, .yml. JavaScript is required to use the editor.</p>
+        <section id="faq">
+          <h2>FAQ</h2>
+          <h3>Does Localize store translations on a server?</h3>
+          <p>
+            No. Translation files stay in your browser. Shared projects are encoded in the URL fragment and are not sent
+            to a backend.
+          </p>
+          <h3>Which file formats does Localize support?</h3>
+          <p>Localize currently supports JSON (.json) and YAML (.yaml, .yml) translation files.</p>
+          <h3>How does sharing a project work?</h3>
+          <p>
+            A snapshot of your project is compressed into the URL hash (#data=...). Anyone with the link can open that
+            snapshot. The link is not secret.
+          </p>
+          <h3>Does Localize translate text automatically?</h3>
+          <p>
+            No. Localize is an editor and compare tool. It does not call machine-translation APIs and it does not rewrite
+            your strings for you.
+          </p>
+          <h3>Does Localize use analytics?</h3>
+          <p>
+            Optional Google Analytics records page views and feature events such as upload, share, and export. Translation
+            file contents, project names, and share-URL hashes are not sent. See the
+            <a href="/privacy">Privacy notice</a>.
+          </p>
+        </section>
+        <p>
+          Agent index: <a href="/llms.txt">/llms.txt</a> · Full brief:
+          <a href="/llms-full.txt">/llms-full.txt</a> · Markdown:
+          <a href="/index.md">/index.md</a>
+        </p>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

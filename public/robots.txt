@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /index.md
+Allow: /privacy
+Allow: /privacy.md
+
+# Client-rendered app routes. Index the homepage; skip empty app shells.
+Disallow: /workspace
+Disallow: /compare
+
+Sitemap: /sitemap.xml
