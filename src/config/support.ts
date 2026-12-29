@@ -11,3 +11,8 @@ function normalizeKofiUrl(value: string): string {
 export function kofiUrl(): string {
   return normalizeKofiUrl(import.meta.env.VITE_KOFI_URL ?? '')
 }
+
+/** Ko-fi CTAs are hidden unless VITE_KOFI_SUPPORT=true. */
+export function isKofiSupportVisible(): boolean {
+  return import.meta.env.VITE_KOFI_SUPPORT === 'true'
+}

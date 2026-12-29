@@ -33,7 +33,6 @@ export const PRIVACY_FACTS = [
   'Share links encode a compressed snapshot in the URL hash. Anyone with the link can read that snapshot; the link is not a secret. Share files are created and opened on the device.',
   'Saved workspaces persist in this browser via IndexedDB. Delete a workspace to remove it.',
   'When Google Analytics is configured, page views and feature events (upload, share, export) go to Google. File contents, project names, and share hashes are not included.',
-  'Optional support via Ko-fi is processed by that service. Localize does not receive card details.',
 ] as const
 
 export const SHARE_LIMITS = [
@@ -100,8 +99,7 @@ export const FAQS = [
   },
   {
     question: 'Is Localize free?',
-    answer:
-      'Yes. Localize is free to use. Optional support via Ko-fi is handled by that provider, not by a Localize backend.',
+    answer: 'Yes. Localize is free to use. There is no paid tier and no account required.',
   },
 ] as const
 
@@ -113,7 +111,7 @@ export const INDEXABLE_PATHS = [
 export const PRIVACY_UPDATED = '2026-12-29'
 
 export const PRIVACY_INTRO =
-  'This notice describes what Localize handles in your browser, what is sent to Google when analytics is enabled, and how optional support via Ko-fi works. It is not a contract, and it is not legal advice.'
+  'This notice describes what Localize handles in your browser and what is sent to Google when analytics is enabled. It is not a contract, and it is not legal advice.'
 
 export const PRIVACY_SECTIONS = [
   {
@@ -135,10 +133,6 @@ export const PRIVACY_SECTIONS = [
   {
     heading: 'Cookies and similar storage',
     body: 'Localize itself does not use advertising cookies. If Google Analytics is enabled, Google may set cookies or use similar storage in your browser for measurement. You can block or delete cookies in your browser, or use Google’s opt-out browser add-on: https://tools.google.com/dlpage/gaoptout',
-  },
-  {
-    heading: 'Donations and support',
-    body: 'If you use Support on Ko-fi, you leave Localize and go to Ko-fi (ko-fi.com). The payment is processed by the payment provider connected to that Ko-fi page, such as PayPal or Stripe. Localize does not see your card number, and translation files are not sent with the donation. Ko-fi’s terms and privacy policy apply there: https://more.ko-fi.com/privacy',
   },
   {
     heading: 'What this app does not do',

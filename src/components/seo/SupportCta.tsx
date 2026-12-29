@@ -1,9 +1,11 @@
 import { KofiIcon } from '@/components/icons/KofiIcon'
 import { Button } from '@/components/ui/button'
 import { trackEvent } from '@/analytics/ga'
-import { kofiUrl } from '@/config/support'
+import { isKofiSupportVisible, kofiUrl } from '@/config/support'
 
 export function SupportCta({ compact = false }: { compact?: boolean }) {
+  if (!isKofiSupportVisible()) return null
+
   const href = kofiUrl()
 
   function onClick() {
