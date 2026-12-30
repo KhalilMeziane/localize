@@ -234,5 +234,14 @@ export function decodeHashToProject(hash: string): Promise<DecodeResult | Decode
   if (!encoded) {
     return Promise.resolve({ ok: false, code: 'missing', message: 'No share data found in URL hash.' })
   }
-  return decodeFragmentToProject(encoded)
+  return decodeFragmentToProject(encoded).then(async (result) => {
+    if (result.ok) return result
+    try {
+      const decoded = decodeURIComponent(encoded)
+      if (decoded !== encoded) return decodeFragmentToProject(decoded)
+    } catch {
+      /* keep the original error when the fragment is not URI-encoded */
+    }
+    return result
+  })
 }

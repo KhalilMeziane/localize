@@ -2,36 +2,44 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite'
 import { DEFAULT_SITE_ORIGIN } from './src/ai-visibility/facts.ts'
+import { applyPageMetaToHtml } from './src/ai-visibility/html.ts'
 import { originFromRequest, resolveSiteOrigin } from './src/ai-visibility/origin.ts'
+import { getPublicPage, markdownPathFor, PUBLIC_PAGES, pageToMarkdown } from './src/ai-visibility/pages.ts'
 import {
-  renderIndexMarkdown,
-  renderJsonLd,
   renderLlmsFullTxt,
   renderLlmsTxt,
-  renderPrivacyMarkdown,
   renderRobotsTxt,
   renderSitemap,
 } from './src/ai-visibility/render.ts'
 
 export { resolveSiteOrigin }
 
-const JSON_LD_SCRIPT = /<script type="application\/ld\+json">[\s\S]*?<\/script>/
+function pageFromUrl(url: string | undefined) {
+  const raw = url?.split('?')[0] ?? '/'
+  const pathname = raw === '/index.html' ? '/' : raw
+  return getPublicPage(pathname)
+}
 
-const AGENT_LINK =
-  '</llms.txt>; rel="describedby", </index.md>; rel="alternate"; type="text/markdown"'
-
-function attachSeoMiddleware(server: ViteDevServer | PreviewServer) {
+function attachSeoMiddleware(server: ViteDevServer | PreviewServer, mode: 'dev' | 'preview') {
   server.middlewares.use((req, res, next) => {
     const url = req.url?.split('?')[0]
     const origin = originFromRequest(req.headers.host)
+    const page = pageFromUrl(url)
 
-    if (url === '/' || url === '/index.html') {
-      res.setHeader('Link', AGENT_LINK)
+    if (mode === 'preview' && page && page.path !== '/') {
+      const shell = path.resolve('dist', page.path.replace(/^\//, ''), 'index.html')
+      if (fs.existsSync(shell)) {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8')
+        res.end(fs.readFileSync(shell, 'utf8'))
+        return
+      }
     }
-    if (url === '/privacy') {
+
+    if (page) {
+      const md = markdownPathFor(page.path)
       res.setHeader(
         'Link',
-        '</llms.txt>; rel="describedby", </privacy.md>; rel="alternate"; type="text/markdown"',
+        `</llms.txt>; rel="describedby", <${md}>; rel="alternate"; type="text/markdown"`,
       )
     }
 
@@ -56,18 +64,15 @@ function attachSeoMiddleware(server: ViteDevServer | PreviewServer) {
       res.end(renderLlmsFullTxt(origin))
       return
     }
-    if (url === '/index.md') {
+
+    const mdPage = PUBLIC_PAGES.find((item) => markdownPathFor(item.path) === url)
+    if (url && mdPage) {
       res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
       res.setHeader('Link', '</llms.txt>; rel="describedby"')
-      res.end(renderIndexMarkdown(origin))
+      res.end(pageToMarkdown(origin, mdPage))
       return
     }
-    if (url === '/privacy.md') {
-      res.setHeader('Content-Type', 'text/markdown; charset=utf-8')
-      res.setHeader('Link', '</llms.txt>; rel="describedby"')
-      res.end(renderPrivacyMarkdown(origin))
-      return
-    }
+
     next()
   })
 }
@@ -77,28 +82,54 @@ function writeDiscoverabilityFiles(dist: string, origin: string) {
   fs.writeFileSync(path.join(dist, 'robots.txt'), renderRobotsTxt(origin))
   fs.writeFileSync(path.join(dist, 'llms.txt'), renderLlmsTxt(origin))
   fs.writeFileSync(path.join(dist, 'llms-full.txt'), renderLlmsFullTxt(origin))
-  fs.writeFileSync(path.join(dist, 'index.md'), renderIndexMarkdown(origin))
-  fs.writeFileSync(path.join(dist, 'privacy.md'), renderPrivacyMarkdown(origin))
+
+  for (const page of PUBLIC_PAGES) {
+    const mdRel = markdownPathFor(page.path).replace(/^\//, '')
+    const mdAbs = path.join(dist, mdRel)
+    fs.mkdirSync(path.dirname(mdAbs), { recursive: true })
+    fs.writeFileSync(mdAbs, pageToMarkdown(origin, page))
+  }
+}
+
+function writeHtmlShells(dist: string, origin: string) {
+  const indexPath = path.join(dist, 'index.html')
+  if (!fs.existsSync(indexPath)) return
+  const indexHtml = fs.readFileSync(indexPath, 'utf8')
+
+  for (const page of PUBLIC_PAGES) {
+    const html = applyPageMetaToHtml(indexHtml, origin, page)
+    if (page.path === '/') {
+      fs.writeFileSync(indexPath, html)
+      continue
+    }
+    const dir = path.join(dist, page.path.replace(/^\//, ''))
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'index.html'), html)
+  }
 }
 
 export function localizeSeoPlugin(): Plugin {
   return {
     name: 'localize-seo-files',
-    transformIndexHtml(html) {
-      const origin = resolveSiteOrigin()
-      const jsonLd = renderJsonLd(origin)
-      if (!JSON_LD_SCRIPT.test(html)) return html
-      return html.replace(
-        JSON_LD_SCRIPT,
-        `<script type="application/ld+json">\n${jsonLd}\n    </script>`,
-      )
+    transformIndexHtml(html, ctx) {
+      const origin = resolveSiteOrigin() || DEFAULT_SITE_ORIGIN
+      const url = ctx.originalUrl?.split('?')[0] ?? ctx.path
+      const page = pageFromUrl(url) ?? PUBLIC_PAGES[0]
+      if (!page) return html
+      return applyPageMetaToHtml(html, origin, page)
     },
-    configureServer: attachSeoMiddleware,
-    configurePreviewServer: attachSeoMiddleware,
+    configureServer(server) {
+      attachSeoMiddleware(server, 'dev')
+    },
+    configurePreviewServer(server) {
+      attachSeoMiddleware(server, 'preview')
+    },
     closeBundle() {
       const dist = path.resolve('dist')
       if (!fs.existsSync(dist)) return
-      writeDiscoverabilityFiles(dist, resolveSiteOrigin(DEFAULT_SITE_ORIGIN))
+      const origin = resolveSiteOrigin(DEFAULT_SITE_ORIGIN)
+      writeDiscoverabilityFiles(dist, origin)
+      writeHtmlShells(dist, origin)
     },
   }
 }

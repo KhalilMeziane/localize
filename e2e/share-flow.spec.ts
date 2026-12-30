@@ -7,7 +7,7 @@ test('keeps uploaded project after refresh', async ({ page }) => {
   const enPath = path.join(process.cwd(), 'tests', 'fixtures', 'en.json')
   await page.locator('input[type=file]').first().setInputFiles(enPath)
 
-  await expect(page.getByText('Ready')).toBeVisible()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Open workspace' }).click()
   await expect(page.getByPlaceholder('auth.login')).toBeVisible({ timeout: 10000 })
 
@@ -21,7 +21,7 @@ test('keeps several workspaces', async ({ page }) => {
   for (const name of ['Alpha', 'Beta']) {
     await page.goto('/')
     await page.locator('input[type=file]').first().setInputFiles(enPath)
-    await expect(page.getByText('Ready')).toBeVisible()
+    await expect(page.getByText('Ready', { exact: true })).toBeVisible()
     await page.getByLabel('Project name').fill(name)
     await page.getByRole('button', { name: 'Open workspace', exact: true }).click()
     await expect(page.getByPlaceholder('auth.login')).toBeVisible({ timeout: 10000 })
@@ -45,7 +45,7 @@ test('upload, share, reopen snapshot', async ({ page, context }) => {
   const enPath = path.join(process.cwd(), 'tests', 'fixtures', 'en.json')
   await page.locator('input[type=file]').first().setInputFiles(enPath)
 
-  await expect(page.getByText('Ready')).toBeVisible()
+  await expect(page.getByText('Ready', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Open workspace' }).click()
 
   await expect(page.getByPlaceholder('auth.login')).toBeVisible({ timeout: 10000 })
@@ -53,9 +53,10 @@ test('upload, share, reopen snapshot', async ({ page, context }) => {
   await page.getByRole('button', { name: 'Share' }).click()
   await page.getByRole('button', { name: 'Generate shareable link' }).click()
 
-  const urlInput = page.locator('input[readonly]').first()
+  const urlInput = page.getByRole('dialog').locator('input[readonly]')
   await expect(urlInput).not.toHaveValue('', { timeout: 15000 })
   const shareUrl = await urlInput.inputValue()
+  expect(shareUrl).toContain('#data=')
 
   const page2 = await context.newPage()
   await page2.goto(shareUrl)

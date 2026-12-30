@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => ({
         name: 'Localize',
         short_name: 'Localize',
         description:
-          'Privacy-first translation workspace for JSON and YAML locale files. Runs entirely in the browser.',
+          'A browser-based JSON and YAML localization editor for developers. Locale data stays on your device.',
         start_url: '/',
         scope: '/',
         display: 'standalone',
@@ -56,8 +56,7 @@ export default defineConfig(({ mode }) => ({
           /^\/robots\.txt$/,
           /^\/llms\.txt$/,
           /^\/llms-full\.txt$/,
-          /^\/index\.md$/,
-          /^\/privacy\.md$/,
+          /\.md$/,
         ],
       },
     }),

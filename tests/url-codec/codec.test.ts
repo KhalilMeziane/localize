@@ -48,6 +48,16 @@ describe('url codec', () => {
     expect(restored.ok).toBe(true)
   })
 
+  it('restores a hash that the browser percent-encoded', async () => {
+    const project = sampleProject()
+    const encoded = await encodeProjectToFragment(project, 'http://localhost')
+    const raw = encoded.fragment.replace(/^data=/, '')
+    const hashed = `#data=${encodeURIComponent(raw)}`
+    if (hashed === `#${encoded.fragment}`) return
+    const restored = await decodeHashToProject(hashed)
+    expect(restored.ok).toBe(true)
+  })
+
   it('rejects corrupt payload', async () => {
     const result = await decodeFragmentToProject('not-valid-lz')
     expect(result.ok).toBe(false)

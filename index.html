@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Localize Privacy-first JSON &amp; YAML translation workspace</title>
+    <title>Localize - Free Online JSON &amp; YAML Translation Editor</title>
     <meta
       name="description"
-      content="Edit JSON and YAML translation files in your browser. Compare locales, export projects, and share snapshots via URL. Nothing is stored on a server."
+      content="Edit, compare, and share JSON and YAML translation files in your browser. Find missing keys, compare language snapshots, and keep locale data on your device. No account required."
     />
     <meta
       name="keywords"
@@ -34,26 +34,26 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Localize" />
-    <meta property="og:title" content="Localize — Privacy-first translation workspace" />
+    <meta property="og:title" content="Localize - Free Online JSON &amp; YAML Translation Editor" />
     <meta
       property="og:description"
-      content="Edit JSON and YAML locale files in the browser. Share snapshots via URL. No server storage."
+      content="Edit, compare, and share JSON and YAML translation files in your browser. Find missing keys, compare language snapshots, and keep locale data on your device. No account required."
     />
     <meta property="og:url" content="/" />
     <meta property="og:image" content="/og.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Localize: Edit locale files. Keep them yours. A private translation workspace for JSON and YAML that runs in your browser." />
+    <meta property="og:image:alt" content="Localize: a browser-based JSON and YAML localization editor for developers. Locale data stays on your device." />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Localize — Privacy-first translation workspace" />
+    <meta name="twitter:title" content="Localize - Free Online JSON &amp; YAML Translation Editor" />
     <meta
       name="twitter:description"
-      content="Edit JSON and YAML locale files in the browser. Share snapshots via URL. No server storage."
+      content="Edit, compare, and share JSON and YAML translation files in your browser. Find missing keys, compare language snapshots, and keep locale data on your device. No account required."
     />
     <meta name="twitter:image" content="/og.png" />
-    <meta name="twitter:image:alt" content="Localize: Edit locale files. Keep them yours. A private translation workspace for JSON and YAML that runs in your browser." />
+    <meta name="twitter:image:alt" content="Localize: a browser-based JSON and YAML localization editor for developers. Locale data stays on your device." />
 
     <script type="application/ld+json">
       {
@@ -69,7 +69,7 @@
             "browserRequirements": "Requires JavaScript",
             "isAccessibleForFree": true,
             "inLanguage": "en",
-            "description": "Privacy-first translation workspace for JSON and YAML locale files. Edit, compare, export, and share snapshots entirely in the browser.",
+            "description": "A browser-based JSON and YAML localization editor for developers. Edit, compare, export, and share snapshots in the browser. Locale data is not uploaded to a Localize backend.",
             "featureList": [
               "JSON and YAML locale editing",
               "Missing-key and completion stats",
@@ -88,7 +88,7 @@
             "@type": "WebSite",
             "name": "Localize",
             "url": "/",
-            "description": "Privacy-first JSON and YAML translation workspace that runs in the browser."
+            "description": "A browser-based JSON and YAML localization editor for developers."
           },
           {
             "@type": "FAQPage",
@@ -98,7 +98,7 @@
                 "name": "Does Localize store translations on a server?",
                 "acceptedAnswer": {
                   "@type": "Answer",
-                  "text": "No. Translation files stay in your browser. Shared projects are encoded in the URL fragment and are not sent to a backend."
+                  "text": "Locale files stay in your browser. They are not uploaded to a Localize backend. Shared projects are encoded in the URL fragment or a share file."
                 }
               },
               {
@@ -132,9 +132,14 @@
             if (value && value.charAt(0) === '/') el.setAttribute('content', origin + value)
           })
         var canonical = document.querySelector('link[rel="canonical"]')
-        if (canonical) canonical.setAttribute('href', origin + '/')
+        if (canonical) {
+          var href = canonical.getAttribute('href') || ''
+          if (!href || href.charAt(0) === '/') {
+            canonical.setAttribute('href', origin + (href || '/'))
+          }
+        }
         var jsonLd = document.querySelector('script[type="application/ld+json"]')
-        if (jsonLd && jsonLd.textContent) {
+        if (jsonLd && jsonLd.textContent && jsonLd.textContent.indexOf('"url": "/"') !== -1) {
           jsonLd.textContent = jsonLd.textContent
             .replaceAll('"url": "/"', '"url": "' + origin + '/"')
             .replaceAll('"/#', '"' + origin + '/#')
@@ -146,10 +151,10 @@
     <div id="root"></div>
     <noscript>
       <main>
-        <h1>Localize — Privacy-first JSON &amp; YAML translation workspace</h1>
+        <h1>Localize - Free Online JSON &amp; YAML Translation Editor</h1>
         <p>
-          Edit JSON and YAML locale files in your browser. Compare languages, export projects, and share snapshots via
-          URL. Translation data is not stored on a server.
+          A browser-based JSON and YAML localization editor for developers. Edit, compare, and share translation files
+          in your browser. Locale data is not uploaded to a Localize backend.
         </p>
         <p>
           Localize is not Lokalise, Crowdin, Phrase, or Transifex. It is a serverless, in-browser workspace. It does not
@@ -160,8 +165,8 @@
           <h2>FAQ</h2>
           <h3>Does Localize store translations on a server?</h3>
           <p>
-            No. Translation files stay in your browser. Shared projects are encoded in the URL fragment and are not sent
-            to a backend.
+            Locale files stay in your browser. They are not uploaded to a Localize backend. Shared projects are encoded
+            in the URL fragment or a share file.
           </p>
           <h3>Which file formats does Localize support?</h3>
           <p>Localize currently supports JSON (.json) and YAML (.yaml, .yml) translation files.</p>

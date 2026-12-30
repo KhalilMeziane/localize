@@ -30,11 +30,13 @@ export function AppShell() {
             <WorkspaceSwitcher />
           </div>
           <nav className="flex shrink-0 items-center gap-1 text-[13px]">
-            {hasProject && (
+            {hasProject ? (
               <>
                 <HeaderNav to="/workspace">Workspace</HeaderNav>
                 <HeaderNav to="/compare">Compare</HeaderNav>
               </>
+            ) : (
+              <HeaderNav to="/docs">Docs</HeaderNav>
             )}
             <Button variant="ghost" size="icon" asChild>
               <a
@@ -68,9 +70,23 @@ export function AppShell() {
       </main>
       <footer className="border-t border-[hsl(var(--border))]">
         <div className="mx-auto flex h-10 max-w-[1600px] items-center justify-between gap-4 px-4 text-xs text-[hsl(var(--muted-foreground))]">
-          <span>Localize</span>
-          <div className="flex items-center gap-3">
+          <Link to="/" className="hover:text-[hsl(var(--foreground))]">
+            Localize
+          </Link>
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <SupportCta compact />
+            <Link to="/docs" className="hover:text-[hsl(var(--foreground))]">
+              Docs
+            </Link>
+            <Link to="/json-translation-editor" className="hidden hover:text-[hsl(var(--foreground))] sm:inline">
+              JSON
+            </Link>
+            <Link to="/yaml-translation-editor" className="hidden hover:text-[hsl(var(--foreground))] sm:inline">
+              YAML
+            </Link>
+            <Link to="/compare-translations" className="hidden hover:text-[hsl(var(--foreground))] sm:inline">
+              Compare files
+            </Link>
             <a
               href={githubRepositoryLink('footer')}
               target="_blank"

@@ -1,3 +1,5 @@
+import { PUBLIC_PAGES } from '@/ai-visibility/pages'
+
 export type AnalyticsParam = string | number | boolean
 export type AnalyticsParams = Record<string, AnalyticsParam | undefined>
 
@@ -5,7 +7,10 @@ const PAGE_TITLES: Record<string, string> = {
   '/': 'Upload',
   '/workspace': 'Workspace',
   '/compare': 'Compare',
-  '/privacy': 'Privacy',
+}
+
+for (const page of PUBLIC_PAGES) {
+  if (page.path !== '/') PAGE_TITLES[page.path] = page.navLabel
 }
 
 let started = false

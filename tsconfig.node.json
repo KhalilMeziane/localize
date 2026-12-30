@@ -22,8 +22,6 @@
   "include": [
     "vite.config.ts",
     "vite.seo.ts",
-    "src/ai-visibility/facts.ts",
-    "src/ai-visibility/origin.ts",
-    "src/ai-visibility/render.ts"
+    "src/ai-visibility/**/*.ts"
   ]
 }

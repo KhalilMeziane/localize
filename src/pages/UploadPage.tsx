@@ -1,6 +1,6 @@
 import { FileJson, Upload } from 'lucide-react'
 import { useCallback, useMemo, useState, type DragEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -24,7 +24,8 @@ import { stripShareHash } from '@/core/url-codec/hash'
 import { findShareFile } from '@/core/url-codec/shareFile'
 import { useProjectStore } from '@/store/projectStore'
 import { trackEvent } from '@/analytics/ga'
-import { ProductFaq } from '@/components/seo/ProductFaq'
+import { HomeSections } from '@/components/seo/HomeSections'
+import { HOME_H1, PRODUCT_DESCRIPTION } from '@/ai-visibility/facts'
 import { cn } from '@/lib/utils'
 
 export function UploadPage() {
@@ -88,19 +89,31 @@ export function UploadPage() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-10">
       <WorkspaceList />
-      <div className="mb-8 space-y-2 text-center">
-        <h1 className="text-2xl font-semibold tracking-tight">Upload translation files</h1>
+      <div className="mb-8 space-y-3 text-center">
+        <h1 className="text-2xl font-semibold tracking-tight">{HOME_H1}</h1>
         <p className="text-[14px] leading-relaxed text-[hsl(var(--muted-foreground))]">
-          JSON and YAML stay in your browser. Share a snapshot with a URL. Nothing is stored on a
-          server.
+          {PRODUCT_DESCRIPTION}
         </p>
         <div className="flex justify-center gap-1.5 pt-1">
           <Badge variant="chip">.json</Badge>
           <Badge variant="chip">.yaml</Badge>
           <Badge variant="chip">.yml</Badge>
         </div>
+        <p className="text-[13px]">
+          <a href="#formats" className="text-[hsl(var(--ring))] underline-offset-2 hover:underline">
+            Supported formats
+          </a>
+          {' · '}
+          <Link
+            to="/docs/getting-started"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            Getting started
+          </Link>
+        </p>
       </div>
 
+      <div id="upload">
       <UploadDropzone
         dragOver={dragOver}
         onDragOver={(e) => {
@@ -118,6 +131,7 @@ export function UploadPage() {
         }}
         onFiles={(sources, hadFolder) => void processFiles(async () => ({ sources, hadFolder }))}
       />
+      </div>
       {uploadError && (
         <p role="alert" className="mt-2 text-center text-[13px] text-rose-700 dark:text-rose-400">
           {uploadError}
@@ -151,7 +165,7 @@ export function UploadPage() {
         </Button>
       </div>
 
-      <ProductFaq />
+      <HomeSections />
     </div>
   )
 }

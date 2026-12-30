@@ -2,11 +2,13 @@
 
 [![Localize: Edit locale files. Keep them yours.](public/og.png)](https://localize-sandy.vercel.app)
 
-**Privacy-first JSON & YAML translation workspace**
+**A browser-based JSON and YAML localization editor for developers.**
 
 **Live app:** [https://localize-sandy.vercel.app](https://localize-sandy.vercel.app)
 
-Localize is a serverless, in-browser app for editing and comparing locale files. Translation data never leaves the browser for storage on a backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
+**Docs:** [Getting started](https://localize-sandy.vercel.app/docs/getting-started) · [llms.txt](https://localize-sandy.vercel.app/llms.txt)
+
+Localize is a serverless, in-browser app for editing and comparing locale files. Locale data is not uploaded to a Localize backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
 
 ## What you can do
 

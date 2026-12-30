@@ -1,0 +1,9 @@
+{
+  "auth": {
+    "login": "Connexion",
+    "register": "Inscription"
+  },
+  "common": {
+    "save": "Enregistrer"
+  }
+}

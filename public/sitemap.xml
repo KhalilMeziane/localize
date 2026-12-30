@@ -7,6 +7,78 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://localize-sandy.vercel.app/json-translation-editor</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/yaml-translation-editor</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/compare-translations</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/privacy-first-localization</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/share-translation-files</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/getting-started</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/json-translation-files</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/yaml-translation-files</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/comparing-translations</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/sharing-projects</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/privacy</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://localize-sandy.vercel.app/privacy</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>yearly</changefreq>
@@ -19,12 +91,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://localize-sandy.vercel.app/privacy.md</loc>
-    <lastmod>2026-12-30</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.25</priority>
-  </url>
-  <url>
     <loc>https://localize-sandy.vercel.app/llms.txt</loc>
     <lastmod>2026-12-30</lastmod>
     <changefreq>weekly</changefreq>
@@ -35,5 +101,83 @@
     <lastmod>2026-12-30</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/json-translation-editor.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/yaml-translation-editor.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/compare-translations.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/privacy-first-localization.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/share-translation-files.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/getting-started.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/json-translation-files.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/yaml-translation-files.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/comparing-translations.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/sharing-projects.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/docs/privacy.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.25</priority>
+  </url>
+  <url>
+    <loc>https://localize-sandy.vercel.app/privacy.md</loc>
+    <lastmod>2026-12-30</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.25</priority>
   </url>
 </urlset>

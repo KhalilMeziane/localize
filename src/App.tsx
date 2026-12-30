@@ -1,13 +1,17 @@
 import { Fragment, useEffect, type ReactNode } from 'react'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { Analytics } from '@/analytics/Analytics'
+import { needsStorageBootstrap } from '@/ai-visibility/facts'
+import { PUBLIC_PAGES } from '@/ai-visibility/pages'
 import { AppShell } from '@/components/layout/AppShell'
 import { ScrollToTop } from '@/components/layout/ScrollToTop'
-import { DocumentTitle } from '@/components/seo/DocumentTitle'
+import { PageMeta } from '@/components/seo/PageMeta'
 import { ThemeProvider } from '@/components/theme-provider'
 import { useShareRestore } from '@/hooks/useShareRestore'
 import { ComparePage } from '@/pages/ComparePage'
+import { NotFoundPage } from '@/pages/NotFoundPage'
 import { PrivacyPage } from '@/pages/PrivacyPage'
+import { SeoPage } from '@/pages/SeoPage'
 import { UploadPage } from '@/pages/UploadPage'
 import { WorkspacePage } from '@/pages/WorkspacePage'
 import { useProjectStore } from '@/store/projectStore'
@@ -15,12 +19,13 @@ import { useProjectStore } from '@/store/projectStore'
 function StorageBootstrap({ children }: { children: ReactNode }) {
   const hydrated = useProjectStore((s) => s.hydrated)
   const hydrate = useProjectStore((s) => s.hydrate)
+  const pathname = useLocation().pathname
 
   useEffect(() => {
     void hydrate()
   }, [hydrate])
 
-  if (!hydrated) {
+  if (needsStorageBootstrap(pathname) && !hydrated) {
     return (
       <div className="flex min-h-[50vh] items-center justify-center text-[13px] text-[hsl(var(--muted-foreground))]">
         Loading workspaces…
@@ -62,6 +67,8 @@ function ShareBootstrap({ children }: { children: ReactNode }) {
   return children
 }
 
+const SEO_ROUTES = PUBLIC_PAGES.filter((page) => page.path !== '/' && page.path !== '/privacy')
+
 export default function App() {
   return (
     <ThemeProvider>
@@ -70,7 +77,7 @@ export default function App() {
         <ScrollToTop />
         <StorageBootstrap>
           <ShareBootstrap>
-            <DocumentTitle />
+            <PageMeta />
             <Routes>
               <Route element={<AppShell />}>
                 <Route index element={<UploadPage />} />
@@ -91,7 +98,14 @@ export default function App() {
                   }
                 />
                 <Route path="privacy" element={<PrivacyPage />} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                {SEO_ROUTES.map((page) => (
+                  <Route
+                    key={page.path}
+                    path={page.path.replace(/^\//, '')}
+                    element={<SeoPage path={page.path} />}
+                  />
+                ))}
+                <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
           </ShareBootstrap>

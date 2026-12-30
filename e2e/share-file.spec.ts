@@ -45,7 +45,7 @@ test('shares an oversized project as a file', async ({ page, browser }) => {
   const changed = JSON.parse(buffer.toString())
   delete changed.checksum
   changed.project.files[0].translations.a_greeting = 'Changed greeting'
-  await other.getByRole('link', { name: 'Compare' }).click()
+  await other.getByRole('link', { name: 'Compare', exact: true }).click()
   await other.getByTestId('compare-file-input').setInputFiles({ ...file, buffer: Buffer.from(JSON.stringify(changed)) })
   await expect(other.getByText('Loaded Huge.localize.json')).toBeVisible()
   await expect(other.getByText('Changed greeting')).toBeVisible()
