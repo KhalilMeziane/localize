@@ -49,10 +49,10 @@ Other scripts:
 
 ## Typical workflow
 
-1. **Upload** — Drop or choose `.json`, `.yaml`, or `.yml` files; language codes are inferred from filenames when possible.
-2. **Workspace** — Name the project, confirm files are ready, then edit keys and values with search and filters.
-3. **Export or share** — Download files or a ZIP, or create a share URL / `.localize.json` file for collaborators.
-4. **Compare** — Load another snapshot to diff against the current project.
+1. **Upload:** Drop or choose `.json`, `.yaml`, or `.yml` files; language codes are inferred from filenames when possible.
+2. **Workspace:** Name the project, confirm files are ready, then edit keys and values with search and filters.
+3. **Export or share:** Download files or a ZIP, or create a share URL / `.localize.json` file for collaborators.
+4. **Compare:** Load another snapshot to diff against the current project.
 
 ## URL sharing
 
@@ -60,7 +60,7 @@ Share links embed a compressed `SharePayloadV1` snapshot (`version` `1`, format 
 
 1. Canonical JSON (sorted keys)
 2. Optional SHA-256 checksum
-3. Shortest encoding among **json-url (LZMA)** (`4.`), **JSONCrush** (`5.`), **Brotli** (`3.`), **deflate** (`2.`), or—for small payloads—**lz-string** (no prefix)
+3. Shortest encoding among **json-url (LZMA)** (`4.`), **JSONCrush** (`5.`), **Brotli** (`3.`), **deflate** (`2.`), or, for small payloads, **lz-string** (no prefix)
 
 Decode order: `5.` → `4.` → `3.` → `2.` → lz-string (legacy). Older `#data=` links still open; new links pick whichever codec is shortest for that project.
 
@@ -82,15 +82,15 @@ Max decompressed JSON: **10 MiB** (decompression bomb guard).
 
 - Locale file contents are not uploaded to a Localize backend; there is no account and no server copy of your strings
 - The URL hash (`#data=...`) is not sent to the origin on HTTP requests
-- Share links and share files are **not secret** — anyone with the link or file can read the snapshot
+- Share links and share files are **not secret**: anyone with the link or file can read the snapshot
 - Workspaces persist in this browser via IndexedDB until you delete them
-- Optional Google Analytics (when configured) records page views and feature events only — not file contents, project names, or share hashes. See the in-app Privacy notice for details
+- Optional Google Analytics (when configured) records page views and feature events only, excluding file contents, project names, and share hashes. See the in-app Privacy notice for details
 
 ## Architecture
 
 - **UI:** React 19, Vite, Tailwind 4, Radix/shadcn-style components
 - **State:** Zustand + immer
-- **Engine:** `src/core/*` — adapters, import, url-codec, compare, export — independent of the UI layer
+- **Engine:** `src/core/*` (adapters, import, url-codec, compare, export), independent of the UI layer
 - **PWA:** Vite PWA plugin; service worker caches the app shell, not translation payloads
 
 ## Known limitations
