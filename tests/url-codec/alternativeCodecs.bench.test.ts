@@ -11,8 +11,8 @@ import { canonicalJsonString } from '@/core/url-codec/canonical'
 import { buildSharePayload } from '@/core/url-codec/codec'
 import { brotliToUrl, inflateBrotliFromUrl } from '@/core/url-codec/brotli'
 import { deflateToUrl, inflateFromUrl } from '@/core/url-codec/deflate'
-/** Slack / Discord often truncate above ~4k characters */
-const CHAT_MAX = 4_000
+/** Slack / Discord / Messenger safe copy threshold */
+const CHAT_MAX = 2_000
 
 const require = createRequire(import.meta.url)
 const createJsonUrlClient = require('json-url') as (

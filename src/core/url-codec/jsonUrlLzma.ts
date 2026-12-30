@@ -36,7 +36,9 @@ export async function lzmaToUrl(json: string): Promise<string> {
 export async function inflateLzmaFromUrl(encoded: string, maxChars: number): Promise<string> {
   const body = encoded.slice(LZMA_PREFIX.length)
   const restored = await (await lzmaClient()).decompress(body)
-  const text = canonicalJsonString(restored as SharePayloadV1)
+  const version = (restored as { version?: number })?.version
+  const text =
+    version === 2 ? JSON.stringify(restored) : canonicalJsonString(restored as SharePayloadV1)
   if (text.length > maxChars) throw new InflateLimitError('Decompressed data is too large')
   return text
 }

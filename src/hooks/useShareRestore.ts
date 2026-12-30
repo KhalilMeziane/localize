@@ -33,7 +33,7 @@ export function useShareRestore() {
         if (cancelled) return
         setLoading(false)
         if (result.ok) {
-          setProject(result.project, { fromShare: true })
+          setProject(result.project, { fromShare: true, shareScope: result.scope })
           trackEvent('restore_share', { file_count: result.project.files.length })
           if (window.location.pathname !== '/workspace') {
             navigate('/workspace', { replace: true })

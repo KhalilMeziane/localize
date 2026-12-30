@@ -40,6 +40,9 @@ const selectClass =
 export function WorkspacePage() {
   const project = useProjectStore((s) => s.project)
   const loadedFromShare = useProjectStore((s) => s.loadedFromShare)
+  const shareScope = useProjectStore((s) => s.shareScope)
+  const shareBannerDismissed = useProjectStore((s) => s.shareBannerDismissed)
+  const dismissShareBanner = useProjectStore((s) => s.dismissShareBanner)
   const setProjectName = useProjectStore((s) => s.setProjectName)
   const appendFiles = useProjectStore((s) => s.appendFiles)
   const [shareOpen, setShareOpen] = useState(false)
@@ -129,12 +132,21 @@ export function WorkspacePage() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-4 px-4 py-4">
-      {loadedFromShare && (
+      {loadedFromShare && !shareBannerDismissed && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--muted))] px-3 py-2 text-[13px]">
-          <span>Project loaded from a shared link. You can edit and generate a new link anytime.</span>
-          <Button size="sm" variant="outline" onClick={saveShared}>
-            Save as workspace
-          </Button>
+          <span>
+            {shareScope
+              ? `Shared subset: ${shareScope.languages.join(', ')} · ${shareScope.filenames.join(', ')}. Not every language or file may be included.`
+              : 'Project loaded from a share. You can edit and generate a new link anytime.'}
+          </span>
+          <div className="flex shrink-0 gap-2">
+            <Button size="sm" variant="ghost" onClick={dismissShareBanner}>
+              Dismiss
+            </Button>
+            <Button size="sm" variant="outline" onClick={saveShared}>
+              Save as workspace
+            </Button>
+          </div>
         </div>
       )}
 

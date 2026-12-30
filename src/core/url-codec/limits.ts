@@ -1,8 +1,10 @@
-/** Encoded payload length (chars after compression) — chat/email safe tier */
-export const SIZE_INFO_MAX = 2_000
-export const SIZE_WARN_MAX = 32_000
-export const SIZE_STRONG_WARN_MAX = 80_000
-/** Hard refusal to generate share URL */
+/** Full share URL length — offer copy link only at or below this (Slack, Discord, Messenger). */
+export const FULL_URL_COPY_MAX = 2_000
+/** Show truncation warning above this full URL length. */
+export const FULL_URL_WARN_MAX = 32_000
+/** UI: do not offer generating a new share link above this full URL length. */
+export const FULL_URL_GENERATE_MAX = 32_000
+/** Hard cap on encoded fragment length — decode only; old longer links still open. */
 export const MAX_ENCODED_CHARS = 100_000
 /** Max decompressed JSON string length (UTF-16 code units, approximation) */
 export const MAX_DECOMPRESSED_CHARS = 10 * 1024 * 1024
@@ -17,27 +19,37 @@ export const LZMA_MAX_JSON_CHARS = 25_000
 /** Give LZMA at most this long so Generate link does not freeze the tab */
 export const LZMA_ENCODE_TIMEOUT_MS = 12_000
 
-export type SizeTier = 'ok' | 'warn' | 'strong-warn' | 'blocked'
+const SHARE_HASH_PREFIX = '/workspace#data='
 
-export function getSizeTier(encodedLength: number): SizeTier {
+export type SizeTier = 'ok' | 'warn' | 'blocked'
+
+export function buildShareUrlPath(origin: string, encoded: string): string {
+  return `${origin}${SHARE_HASH_PREFIX}${encoded}`
+}
+
+export function shareUrlOverhead(origin: string): number {
+  return origin.length + SHARE_HASH_PREFIX.length
+}
+
+export function getUrlSizeTier(urlPathLength: number, encodedLength: number): SizeTier {
   if (encodedLength > MAX_ENCODED_CHARS) return 'blocked'
-  if (encodedLength > SIZE_STRONG_WARN_MAX) return 'strong-warn'
-  if (encodedLength > SIZE_WARN_MAX) return 'warn'
-  if (encodedLength > SIZE_INFO_MAX) return 'warn'
+  if (urlPathLength > FULL_URL_WARN_MAX) return 'warn'
+  if (urlPathLength > FULL_URL_COPY_MAX) return 'warn'
   return 'ok'
 }
 
-export function sizeTierMessage(tier: SizeTier, encodedLength: number): string | null {
+export function sizeTierMessage(tier: SizeTier, urlPathLength: number): string | null {
   switch (tier) {
     case 'blocked':
-      return `Payload is too large (${encodedLength.toLocaleString()} encoded characters). Maximum is ${MAX_ENCODED_CHARS.toLocaleString()}. Share it as a file instead.`
-    case 'strong-warn':
-      return 'This URL may exceed limits in some browsers. A share file is safer for very large projects.'
+      return 'This project is too large to embed in a link. Share it as a file instead.'
     case 'warn':
-      if (encodedLength > SIZE_WARN_MAX) {
-        return 'Long URL some chat apps may truncate links.'
+      if (urlPathLength > FULL_URL_WARN_MAX) {
+        return 'This URL is very long. Some apps may truncate it — a share file is safer.'
       }
-      return 'URL may be truncated in email or Slack. Works in most modern browsers.'
+      if (urlPathLength > FULL_URL_COPY_MAX) {
+        return 'This project is too big for a chat link. Attach the share file to your message.'
+      }
+      return null
     default:
       return null
   }

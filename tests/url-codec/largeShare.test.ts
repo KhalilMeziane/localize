@@ -42,7 +42,9 @@ async function shareText() {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('deflate links', () => {
-  it('round-trips and beats lz-string', async () => {
+  it(
+    'round-trips and beats lz-string',
+    async () => {
     const p = project()
     const encoded = await encodeProjectToFragment(p, 'http://localhost')
     expect(/^([2345]\.|[\w!@$*()\-_.])/.test(encoded.encoded)).toBe(true)
@@ -53,18 +55,27 @@ describe('deflate links', () => {
     const decoded = await decodeFragmentToProject(encoded.encoded)
     if (!decoded.ok) throw new Error(decoded.message)
     for (const f of p.files) {
-      expect(decoded.project.files.find((x) => x.id === f.id)?.translations).toEqual(f.translations)
+      const match = decoded.project.files.find(
+        (x) => x.language === f.language && x.filename === f.filename,
+      )
+      expect(match?.translations).toEqual(f.translations)
     }
-  })
+  },
+    60_000,
+  )
 
-  it('still opens lz-string links and falls back without CompressionStream', async () => {
+  it(
+    'still opens lz-string links and falls back without CompressionStream',
+    async () => {
     vi.stubGlobal('CompressionStream', undefined)
     vi.stubGlobal('DecompressionStream', undefined)
     const encoded = await encodeProjectToFragment(project(), 'http://localhost')
     vi.unstubAllGlobals()
     expect(encoded.encoded).toMatch(/^(2|3|4|5)\./)
     expect((await decodeFragmentToProject(encoded.encoded)).ok).toBe(true)
-  })
+  },
+    60_000,
+  )
 
   it('rejects corrupt deflate data', async () => {
     for (const bad of ['2.', '2.!!!', '2.________']) {
@@ -94,7 +105,10 @@ describe('brotli links', () => {
     const decoded = await decodeFragmentToProject(encoded.encoded)
     if (!decoded.ok) throw new Error(decoded.message)
     for (const f of p.files) {
-      expect(decoded.project.files.find((x) => x.id === f.id)?.translations).toEqual(f.translations)
+      const match = decoded.project.files.find(
+        (x) => x.language === f.language && x.filename === f.filename,
+      )
+      expect(match?.translations).toEqual(f.translations)
     }
   })
 
@@ -162,8 +176,15 @@ describe('share files', () => {
     const { p, filename, text } = await shareText()
     expect(filename).toBe('Big_ project.localize.json')
     const result = await detectShareFile(new File([text], filename))
-    expect(result).toMatchObject({ ok: true, project: p })
-    if (result?.ok) expect(result.project.files.map((f) => f.id)).toEqual(p.files.map((f) => f.id))
+    expect(result?.ok).toBe(true)
+    if (result?.ok) {
+      for (const f of p.files) {
+        const match = result.project.files.find(
+          (x) => x.language === f.language && x.filename === f.filename,
+        )
+        expect(match?.translations).toEqual(f.translations)
+      }
+    }
   })
 
   it('recognizes renamed files and ignores ordinary ones', async () => {

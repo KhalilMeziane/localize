@@ -17,9 +17,15 @@ export interface TranslationProject {
 
 export const PROJECT_SCHEMA_VERSION = 1
 
+export interface ShareScope {
+  languages: string[]
+  filenames: string[]
+}
+
 export interface SharePayloadV1 {
   version: 1
   format: 'translation-project'
   project: TranslationProject
+  scope?: ShareScope
   checksum?: string
 }

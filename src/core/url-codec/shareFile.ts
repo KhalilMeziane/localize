@@ -1,5 +1,5 @@
 import { sanitizeFilename } from '@/core/export/exportProjectZip'
-import type { TranslationProject } from '@/core/models/translation'
+import type { ShareScope, TranslationProject } from '@/core/models/translation'
 import { canonicalJsonString, sha256Hex } from './canonical'
 import { buildSharePayload, validateSharePayload, type DecodeError, type DecodeResult } from './codec'
 import { MAX_SHARE_FILE_BYTES, MAX_SHARE_FILE_MB } from './limits'
@@ -17,8 +17,9 @@ function tooLarge(message: string): DecodeError {
 
 export async function createShareFile(
   project: TranslationProject,
+  scope?: ShareScope,
 ): Promise<{ ok: true; filename: string; text: string } | DecodeError> {
-  const payload = buildSharePayload(project)
+  const payload = buildSharePayload(project, scope)
   const checksum = await sha256Hex(canonicalJsonString(payload))
   const text = JSON.stringify(checksum ? { ...payload, checksum } : payload)
   if (new TextEncoder().encode(text).byteLength > MAX_SHARE_FILE_BYTES) {
@@ -53,7 +54,7 @@ async function fromParsed(parsed: ReturnType<typeof parseJson>): Promise<ShareFi
   const result = await validateSharePayload(parsed.value)
   if (!result.ok) return result
   // Validation sorts files and keys; a file can keep the sender's order.
-  return { ...result, project: structuredClone(result.payload.project) }
+  return { ...result, project: structuredClone(result.project) }
 }
 
 const FILE_TOO_LARGE = `This share file is larger than the ${MAX_SHARE_FILE_MB} MB limit.`

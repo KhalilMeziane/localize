@@ -33,7 +33,9 @@ describe('url codec', () => {
       expect(restored.project.name).toBe(project.name)
       expect(restored.project.files).toHaveLength(2)
       for (const file of project.files) {
-        const restoredFile = restored.project.files.find((f) => f.id === file.id)
+        const restoredFile = restored.project.files.find(
+          (f) => f.language === file.language && f.filename === file.filename,
+        )
         expect(restoredFile).toBeDefined()
         expect(restoredFile?.translations).toEqual(file.translations)
       }

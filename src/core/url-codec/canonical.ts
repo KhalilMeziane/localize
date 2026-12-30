@@ -28,6 +28,7 @@ export function canonicalizePayload(payload: SharePayloadV1): SharePayloadV1 {
     version: payload.version,
     format: payload.format,
     project,
+    ...(payload.scope ? { scope: payload.scope } : {}),
     ...(payload.checksum ? { checksum: payload.checksum } : {}),
   }
 }

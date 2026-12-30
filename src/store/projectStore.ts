@@ -19,7 +19,7 @@ import {
   sortWorkspaces,
   type WorkspaceRecord,
 } from '@/core/storage/workspaceDb'
-import type { TranslationFile, TranslationProject } from '@/core/models/translation'
+import type { ShareScope, TranslationFile, TranslationProject } from '@/core/models/translation'
 import { PROJECT_SCHEMA_VERSION } from '@/core/models/translation'
 import { hashHasShareData } from '@/core/url-codec/hash'
 
@@ -45,6 +45,7 @@ export interface ProjectState {
   project: TranslationProject | null
   baselineProject: TranslationProject | null
   loadedFromShare: boolean
+  shareScope: ShareScope | null
   shareBannerDismissed: boolean
   workspaces: WorkspaceRecord[]
   activeWorkspaceId: string | null
@@ -52,11 +53,12 @@ export interface ProjectState {
   hydrated: boolean
   storageError: boolean
   hydrate: () => Promise<void>
-  setProject: (project: TranslationProject, options?: { fromShare?: boolean }) => void
+  setProject: (project: TranslationProject, options?: { fromShare?: boolean; shareScope?: ShareScope }) => void
   openWorkspace: (id: string) => boolean
   duplicateWorkspace: (id: string) => string | null
   deleteWorkspace: (id: string) => void
   saveSharedAsWorkspace: () => void
+  dismissShareBanner: () => void
   resetProject: () => void
   setProjectName: (name: string) => void
   updateFileMeta: (
@@ -104,6 +106,7 @@ export const useProjectStore = create<ProjectState>()(
         s.project = clone
         s.baselineProject = cloneProject(clone)
         s.loadedFromShare = false
+        s.shareScope = null
         s.shareBannerDismissed = false
       })
       persist(isNew ? putWorkspace(record, record.id) : setActiveWorkspace(record.id))
@@ -113,6 +116,7 @@ export const useProjectStore = create<ProjectState>()(
       project: null,
       baselineProject: null,
       loadedFromShare: false,
+      shareScope: null,
       shareBannerDismissed: false,
       workspaces: [],
       activeWorkspaceId: null,
@@ -152,6 +156,7 @@ export const useProjectStore = create<ProjectState>()(
             s.project = clone
             s.baselineProject = cloneProject(clone)
             s.loadedFromShare = true
+            s.shareScope = options.shareScope ?? null
             s.shareBannerDismissed = false
           })
           return
@@ -189,6 +194,7 @@ export const useProjectStore = create<ProjectState>()(
             s.project = null
             s.baselineProject = null
             s.loadedFromShare = false
+            s.shareScope = null
             s.shareBannerDismissed = false
           }
         })
@@ -203,6 +209,7 @@ export const useProjectStore = create<ProjectState>()(
           s.workspaces.unshift(record)
           s.activeWorkspaceId = record.id
           s.loadedFromShare = false
+          s.shareScope = null
           s.shareBannerDismissed = false
         })
         persist(putWorkspace(record, record.id))
@@ -217,8 +224,15 @@ export const useProjectStore = create<ProjectState>()(
           s.project = null
           s.baselineProject = null
           s.loadedFromShare = false
+          s.shareScope = null
           s.shareBannerDismissed = false
           s.storageError = false
+        })
+      },
+
+      dismissShareBanner() {
+        set((s) => {
+          s.shareBannerDismissed = true
         })
       },
 
