@@ -110,6 +110,13 @@ export function HomeSections() {
           >
             Getting started guide
           </Link>
+          {' · '}
+          <Link
+            to="/docs/i18n-best-practices"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            i18n best practices
+          </Link>
         </p>
       </section>
 

@@ -224,6 +224,21 @@ export const FAQ_CATALOG = {
     answer:
       'No. The hash is not sent to Localize servers, but anyone who has the URL can decode the snapshot. Treat share links as public. Do not put secrets in locale files you share.',
   },
+  nestedVsFlat: {
+    question: 'Should translation keys be nested or flat?',
+    answer:
+      'Prefer nested objects grouped by feature (auth.login.title) over flattened names (auth_login_title). Nested catalogs match how Localize walks JSON and YAML, keep related strings together in the outline, and make missing-key diffs easier to scan across locales.',
+  },
+  sentenceKeys: {
+    question: 'Should translation keys be English sentences?',
+    answer:
+      'No. Use stable semantic identifiers such as checkout.submit, not the source string “Pay now”. Sentence keys break when copy changes and they force every locale file to share English wording in the identifier.',
+  },
+  arrayMessages: {
+    question: 'Can I store a list of strings as a JSON array?',
+    answer:
+      'Avoid it for translatable messages. Localize treats arrays as a single leaf, so you cannot edit, mark missing, or compare items as separate keys. Use a nested object with stable ids instead.',
+  },
 } as const
 
 export type FaqId = keyof typeof FAQ_CATALOG

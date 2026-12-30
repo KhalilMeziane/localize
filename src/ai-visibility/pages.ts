@@ -9,6 +9,7 @@ import {
 import {
   DOCS_COMPARE_BLOCKS,
   DOCS_GETTING_STARTED_BLOCKS,
+  DOCS_I18N_BEST_PRACTICES_BLOCKS,
   DOCS_INDEX_BLOCKS,
   DOCS_JSON_BLOCKS,
   DOCS_PRIVACY_BLOCKS,
@@ -185,7 +186,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: '/docs',
     title: 'Localize Documentation - JSON & YAML Localization Editor',
     description:
-      'Technical documentation for Localize: getting started, JSON and YAML locale files, comparing snapshots, sharing projects, and privacy behavior.',
+      'Technical documentation for Localize: getting started, JSON and YAML locale files, i18n catalog design, comparing snapshots, sharing projects, and privacy behavior.',
     h1: 'Documentation',
     navLabel: 'Docs',
     changefreq: 'monthly',
@@ -239,6 +240,22 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     faqs: faqs('yamlRoot', 'editYaml'),
     intro: 'How Localize parses and writes YAML locale mappings.',
     blocks: DOCS_YAML_BLOCKS,
+  },
+  {
+    path: '/docs/i18n-best-practices',
+    title: 'i18n Localization Best Practices | Localize Docs',
+    description:
+      'Developer guide for nested JSON and YAML catalogs: name keys by feature, avoid flat translations, use interpolation, and keep the same tree in every locale.',
+    h1: 'i18n best practices',
+    navLabel: 'i18n practices',
+    changefreq: 'monthly',
+    priority: '0.6',
+    schema: 'docs',
+    parent: DOCS_PARENT,
+    faqs: faqs('nestedVsFlat', 'sentenceKeys', 'arrayMessages'),
+    intro:
+      'How to structure locale catalogs: nested keys, stable names, interpolation, and one tree per language. Localize edits those files; it is not a runtime.',
+    blocks: DOCS_I18N_BEST_PRACTICES_BLOCKS,
   },
   {
     path: '/docs/comparing-translations',

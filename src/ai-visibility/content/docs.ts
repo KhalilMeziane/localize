@@ -17,6 +17,7 @@ export const DOCS_INDEX_BLOCKS: ContentBlock[] = [
       '[Getting started](/docs/getting-started): import files, open a workspace, export.',
       '[JSON translation files](/docs/json-translation-files): root shape, nesting, non-string leaves.',
       '[YAML translation files](/docs/yaml-translation-files): mappings, extensions, export.',
+      '[i18n best practices](/docs/i18n-best-practices): nested catalogs, key names, interpolation, file layout.',
       '[Comparing translations](/docs/comparing-translations): missing keys vs snapshot diff.',
       '[Sharing projects](/docs/sharing-projects): URL fragments, codecs, share files, size limits.',
       '[Privacy](/docs/privacy): what stays in the browser and what optional analytics sends.',
@@ -126,7 +127,7 @@ export const DOCS_JSON_BLOCKS: ContentBlock[] = [
   },
   {
     type: 'p',
-    text: 'Plain objects are expanded. Leaf paths are the keys you edit (shown with dotted notation such as nav.home). Duplicate keys in JSON follow normal JSON.parse behavior (last value wins) before Localize walks the tree.',
+    text: 'Plain objects are expanded. Leaf paths are the keys you edit (shown with dotted notation such as nav.home). Duplicate keys in JSON follow normal JSON.parse behavior (last value wins) before Localize walks the tree. Prefer nested objects over flattened key names; see [i18n best practices](/docs/i18n-best-practices).',
   },
   {
     type: 'h2',
@@ -159,6 +160,159 @@ export const DOCS_JSON_BLOCKS: ContentBlock[] = [
   {
     type: 'p',
     text: 'JSON export is pretty-printed with 2-space indentation. The dialog uses each file’s original format, so a JSON file is not rewritten as YAML.',
+  },
+]
+
+export const DOCS_I18N_BEST_PRACTICES_BLOCKS: ContentBlock[] = [
+  {
+    type: 'p',
+    text: 'This page is catalog design for JSON and YAML locale files: how to name keys, nest messages, and keep every language on the same tree. It applies to i18next, next-intl, vue-i18n, and similar nested catalogs. Localize is an editor for those files, not a runtime and not a TMS.',
+  },
+  {
+    type: 'callout',
+    text: 'Localize does not enforce these conventions. They keep catalogs comparable across languages, easier to edit in the outline, and safer to export back into a repository.',
+  },
+  {
+    type: 'h2',
+    id: 'nested-vs-flat',
+    text: 'Nested catalogs vs flat keys',
+  },
+  {
+    type: 'p',
+    text: 'Store messages as nested objects grouped by screen or feature. Localize expands those objects into dotted paths such as auth.login.title. Flat catalogs that glue the path into one identifier (auth_login_title, checkout_page_submit_button) hide structure, collide more easily, and make missing-key diffs harder to scan.',
+  },
+  {
+    type: 'h3',
+    id: 'nested-example',
+    text: 'Prefer nested objects',
+  },
+  {
+    type: 'pre',
+    text: `{
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "submit": "Continue"
+    }
+  },
+  "checkout": {
+    "submit": "Pay now"
+  }
+}`,
+  },
+  {
+    type: 'h3',
+    id: 'flat-example',
+    text: 'Avoid flattening the path into the key',
+  },
+  {
+    type: 'pre',
+    text: `{
+  "auth_login_title": "Sign in",
+  "auth_login_submit": "Continue",
+  "checkout_page_submit_button": "Pay now"
+}`,
+  },
+  {
+    type: 'p',
+    text: 'The nested form is what [JSON translation files](/docs/json-translation-files) and [YAML translation files](/docs/yaml-translation-files) already expect: objects become keys, and the outline groups them. Keep the same tree in every locale file.',
+  },
+  {
+    type: 'h2',
+    id: 'naming-keys',
+    text: 'How to name keys',
+  },
+  {
+    type: 'ul',
+    items: [
+      'Use stable semantic identifiers, not English sentences as keys (checkout.submit, not “Pay now”). Sentence keys break when copy changes and they force every locale to share English wording in the identifier.',
+      'Namespace by feature or screen: auth.login.title, checkout.submit. Avoid title1, button2, or labels that describe chrome instead of meaning (blueButton).',
+      'Do not reuse one key in two contexts even if the English matches. “Close” on a dialog and “Close” on a ticket are different translations in many languages.',
+      'Prefer camelCase segments (loginTitle, not login-title or login title). Spaces and punctuation in key names are a common source of lookup bugs.',
+      'Keep keys stable. Renaming a key is a breaking change for every locale file; treat it as a migration, not a copy edit.',
+    ],
+  },
+  {
+    type: 'h2',
+    id: 'interpolation',
+    text: 'Interpolation, not concatenation',
+  },
+  {
+    type: 'p',
+    text: 'Do not split a sentence across keys or concatenate translated fragments in code. Word order, gender, and politeness change by language. Keep the full sentence in one message and use the placeholder syntax your library expects.',
+  },
+  {
+    type: 'pre',
+    text: `{
+  "welcome": "Welcome, {name}."
+}`,
+  },
+  {
+    type: 'p',
+    text: 'Avoid pairs such as welcomePrefix: "Welcome," plus a separate name key that you glue together. Translators cannot reorder that, and Localize will treat them as unrelated rows.',
+  },
+  {
+    type: 'h2',
+    id: 'plurals',
+    text: 'Plurals and ICU',
+  },
+  {
+    type: 'p',
+    text: 'Do not encode English pluralization in a single string (“1 item / {n} items”). Keep the CLDR or ICU shape your runtime expects (often one and other, sometimes zero, few, many). Localize does not interpret ICU or CLDR rules; a plural object is just nested keys you edit side by side.',
+  },
+  {
+    type: 'pre',
+    text: `{
+  "cart": {
+    "itemCount": {
+      "one": "{count} item",
+      "other": "{count} items"
+    }
+  }
+}`,
+  },
+  {
+    type: 'h2',
+    id: 'file-layout',
+    text: 'File and language layout',
+  },
+  {
+    type: 'ul',
+    items: [
+      'One locale per file. Use BCP-47 names Localize can detect: en.json, fr-CA.json, locales/de/translation.json.',
+      'Keep the same key tree in every language. A key that exists only in en.json is missing in the others, which is what the workspace Missing only filter reports.',
+      'Do not mix languages in one file. A catalog that nests en and fr as sibling objects is two locales in one tree and will not detect as separate languages.',
+      'YAML follows the same layout: a mapping per locale file. Comments are not preserved on export.',
+    ],
+  },
+  {
+    type: 'h2',
+    id: 'what-not-to-store',
+    text: 'What not to store as translations',
+  },
+  {
+    type: 'ul',
+    items: [
+      'Lists of messages as JSON arrays. Localize treats arrays as a single leaf; you cannot edit, miss, or compare items as separate keys. Use a nested object with stable ids instead.',
+      'Dates, numbers, and currency. Format those with Intl (or your library’s formatter), not with hand-written locale strings.',
+      'Secrets, tokens, or environment-specific URLs. Locale files are copied, shared, and committed.',
+      'HTML when the runtime can compose markup around a plain string. Tags inside translations are easy to break and hard to review in a table.',
+    ],
+  },
+  {
+    type: 'h2',
+    id: 'in-localize',
+    text: 'Using this in Localize',
+  },
+  {
+    type: 'ul',
+    items: [
+      '[Getting started](/docs/getting-started): import locale files and open a workspace.',
+      'Outline view: add, rename, or remove nested keys so the tree stays grouped.',
+      'Missing only: fill gaps when one locale lags the source tree.',
+      '[Comparing translations](/docs/comparing-translations): catch structural drift between snapshots (keys added, removed, or values changed).',
+      'Export JSON or YAML and commit the files; Localize does not sync with git for you.',
+    ],
   },
 ]
 

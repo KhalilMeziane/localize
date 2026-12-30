@@ -46,6 +46,7 @@ describe('AI visibility documents', () => {
     expect(txt).toContain(`${ORIGIN}/privacy.md`)
     expect(txt).toContain(`${ORIGIN}/json-translation-editor`)
     expect(txt).toContain(`${ORIGIN}/docs/getting-started`)
+    expect(txt).toContain(`${ORIGIN}/docs/i18n-best-practices`)
     expect(txt.indexOf('# Localize')).toBe(0)
   })
 
@@ -138,6 +139,8 @@ describe('AI visibility documents', () => {
     expect(sitemap).toContain(`${ORIGIN}/privacy`)
     expect(sitemap).toContain(`${ORIGIN}/json-translation-editor`)
     expect(sitemap).toContain(`${ORIGIN}/docs/getting-started`)
+    expect(sitemap).toContain(`${ORIGIN}/docs/i18n-best-practices`)
+    expect(sitemap).toContain(`${ORIGIN}/docs/i18n-best-practices.md`)
     expect(sitemap).not.toContain(`${ORIGIN}/workspace`)
     expect(sitemap).not.toContain(`${ORIGIN}/compare<`)
   })

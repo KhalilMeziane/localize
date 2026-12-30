@@ -6,7 +6,7 @@
 
 **Live app:** [https://localize-sandy.vercel.app](https://localize-sandy.vercel.app)
 
-**Docs:** [Getting started](https://localize-sandy.vercel.app/docs/getting-started) · [llms.txt](https://localize-sandy.vercel.app/llms.txt)
+**Docs:** [Getting started](https://localize-sandy.vercel.app/docs/getting-started) · [i18n best practices](https://localize-sandy.vercel.app/docs/i18n-best-practices) · [llms.txt](https://localize-sandy.vercel.app/llms.txt)
 
 Localize is a serverless, in-browser app for editing and comparing locale files. Locale data is not uploaded to a Localize backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
 
