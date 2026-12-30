@@ -1,10 +1,12 @@
 import { Languages, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Link, NavLink, Outlet } from 'react-router-dom'
+import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { Button } from '@/components/ui/button'
 import { SupportCta } from '@/components/seo/SupportCta'
 import { WorkspaceSwitcher } from '@/components/workspace/WorkspaceSwitcher'
 import { useProjectStore } from '@/store/projectStore'
+import { githubRepositoryLink } from '@/config/github'
 import { cn } from '@/lib/utils'
 
 export function AppShell() {
@@ -34,6 +36,16 @@ export function AppShell() {
                 <HeaderNav to="/compare">Compare</HeaderNav>
               </>
             )}
+            <Button variant="ghost" size="icon" asChild>
+              <a
+                href={githubRepositoryLink('navbar')}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="View source on GitHub"
+              >
+                <GitHubIcon className="h-4 w-4" />
+              </a>
+            </Button>
             <Button
               variant="ghost"
               size="icon"
@@ -59,6 +71,14 @@ export function AppShell() {
           <span>Localize</span>
           <div className="flex items-center gap-3">
             <SupportCta compact />
+            <a
+              href={githubRepositoryLink('footer')}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[hsl(var(--foreground))]"
+            >
+              GitHub
+            </a>
             <Link to="/privacy" className="hover:text-[hsl(var(--foreground))]">
               Privacy
             </Link>

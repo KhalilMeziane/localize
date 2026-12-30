@@ -4,6 +4,7 @@ import {
   FAQS,
   FEATURES,
   FORMATS,
+  GITHUB_REPOSITORY_URL,
   HOW_TO_STEPS,
   INDEXABLE_PATHS,
   PRIVACY_FACTS,
@@ -168,6 +169,7 @@ export function renderJsonLd(origin: string): string {
         isAccessibleForFree: true,
         inLanguage: 'en',
         description: PRODUCT_SUMMARY,
+        codeRepository: GITHUB_REPOSITORY_URL,
         featureList: [...FEATURES],
         offers: {
           '@type': 'Offer',

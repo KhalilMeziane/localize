@@ -1,30 +1,66 @@
-# Localize — Serverless Translation Management
+# Localize
 
-Privacy-first translation workspace. All translation data stays in the browser. Projects are shared via URL fragments (`#data=...`) or downloaded share files, not server storage.
+[![Localize: Edit locale files. Keep them yours.](public/og.png)](https://localize-sandy.vercel.app)
 
-## Commands
+**Privacy-first JSON & YAML translation workspace**
 
-- `npm run dev` — local development
-- `npm run build` — production build
-- `npm run test` — unit/integration tests (Vitest)
-- `npm run test:codecs` — compare Brotli/deflate vs JSONCrush and json-url (LZMA) on share payloads
-- `npm run test:e2e` — Playwright share workflow
-- `npm run lint` — oxlint
+**Live app:** [https://localize-sandy.vercel.app](https://localize-sandy.vercel.app)
+
+Localize is a serverless, in-browser app for editing and comparing locale files. Translation data never leaves the browser for storage on a backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
+
+## What you can do
+
+- Edit nested JSON and YAML locale files in a spreadsheet-style workspace
+- See missing-key, modified, and completion statistics per language
+- Compare two snapshots (second share URL or share file) on the Compare page
+- Export individual locale files or a ZIP of the whole project
+- Share snapshots by link (compressed in the URL hash) or as a share file for larger projects
+- Keep multiple projects in this browser (IndexedDB); delete any workspace at any time
+- Install as a Progressive Web App (offline-capable app shell; locale data stays on the device)
+
+## Quick start (development)
+
+**Prerequisites:** Node.js (LTS recommended), npm
+
+```bash
+npm install
+npm run dev
+```
+
+Other scripts:
+
+| Command | Purpose |
+|---------|---------|
+| `npm run build` | Production build |
+| `npm run preview` | Preview production build |
+| `npm run test` | Unit/integration tests (Vitest) |
+| `npm run test:codecs` | Compare Brotli/deflate vs JSONCrush and json-url (LZMA) on share payloads |
+| `npm run test:e2e` | Playwright share workflow |
+| `npm run lint` | oxlint |
 
 ## Supported formats (V1)
 
-- JSON (`.json`)
-- YAML (`.yaml`, `.yml`)
+| Extension | Format |
+|-----------|--------|
+| `.json` | JSON |
+| `.yaml`, `.yml` | YAML |
+
+## Typical workflow
+
+1. **Upload** — Drop or choose `.json`, `.yaml`, or `.yml` files; language codes are inferred from filenames when possible.
+2. **Workspace** — Name the project, confirm files are ready, then edit keys and values with search and filters.
+3. **Export or share** — Download files or a ZIP, or create a share URL / `.localize.json` file for collaborators.
+4. **Compare** — Load another snapshot to diff against the current project.
 
 ## URL sharing
 
-1. JSON payload `SharePayloadV1` (version `1`, format `translation-project`)
-2. Canonical JSON (sorted keys)
-3. Optional SHA-256 checksum
-4. Pick the shortest of **json-url (LZMA)** (`4.`), **JSONCrush** (`5.`), **Brotli** (`3.`), **deflate** (`2.`), or—for small payloads—**lz-string** (no prefix)
-5. Decode order: `5.` → `4.` → `3.` → `2.` → lz-string legacy
+Share links embed a compressed `SharePayloadV1` snapshot (`version` `1`, format `translation-project`):
 
-Older `#data=` links still open. New links use whichever codec is shortest for that project.
+1. Canonical JSON (sorted keys)
+2. Optional SHA-256 checksum
+3. Shortest encoding among **json-url (LZMA)** (`4.`), **JSONCrush** (`5.`), **Brotli** (`3.`), **deflate** (`2.`), or—for small payloads—**lz-string** (no prefix)
+
+Decode order: `5.` → `4.` → `3.` → `2.` → lz-string (legacy). Older `#data=` links still open; new links pick whichever codec is shortest for that project.
 
 ### Size limits (`src/core/url-codec/limits.ts`)
 
@@ -42,22 +78,27 @@ Max decompressed JSON: **10 MiB** (decompression bomb guard).
 
 ## Privacy
 
-- No translation content sent to backend APIs
-- Hash fragment not included in HTTP requests to origin
-- Shared links are **not secret** — anyone with the URL can read embedded data
+- Locale file contents are not uploaded to a Localize backend; there is no account and no server copy of your strings
+- The URL hash (`#data=...`) is not sent to the origin on HTTP requests
+- Share links and share files are **not secret** — anyone with the link or file can read the snapshot
+- Workspaces persist in this browser via IndexedDB until you delete them
+- Optional Google Analytics (when configured) records page views and feature events only — not file contents, project names, or share hashes. See the in-app Privacy notice for details
 
 ## Architecture
 
-- **UI**: React 19, Vite, Tailwind 4, Radix/shadcn-style components
-- **State**: Zustand + immer
-- **Engine**: `src/core/*` (adapters, import, url-codec, compare, export) independent of UI
+- **UI:** React 19, Vite, Tailwind 4, Radix/shadcn-style components
+- **State:** Zustand + immer
+- **Engine:** `src/core/*` — adapters, import, url-codec, compare, export — independent of the UI layer
+- **PWA:** Vite PWA plugin; service worker caches the app shell, not translation payloads
 
 ## Known limitations
 
-- URL length limits practical project size for chat sharing; larger projects need a share file
-- Each share link is a snapshot (no live sync)
-- Non-string leaf values edited as JSON text when needed
+- URL length caps practical project size for chat sharing; larger projects need a share file
+- Each share link or file is a point-in-time snapshot (no live sync)
+- Non-string leaf values are edited as JSON text when needed
 
-## V2 ideas
+## Roadmap (V2 ideas)
 
-- Merge UI on compare engine, PO/Gettext adapters, optional password-encrypted shares
+- Merge UI on the compare engine
+- PO/Gettext adapters
+- Optional password-encrypted shares

@@ -1,5 +1,7 @@
 export const PRODUCT_NAME = 'Localize'
 
+export const GITHUB_REPOSITORY_URL = 'https://github.com/KhalilMeziane/localize'
+
 export const PRODUCT_TAGLINE = 'Privacy-first JSON & YAML translation workspace'
 
 export const PRODUCT_SUMMARY =
