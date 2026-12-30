@@ -2,6 +2,9 @@ export const PRODUCT_NAME = 'Localize'
 
 export const GITHUB_REPOSITORY_URL = 'https://github.com/KhalilMeziane/localize'
 
+/** Canonical production origin for static SEO files when env is unset. */
+export const DEFAULT_SITE_ORIGIN = 'https://localize-sandy.vercel.app'
+
 export const PRODUCT_TAGLINE = 'Privacy-first JSON & YAML translation workspace'
 
 export const PRODUCT_SUMMARY =
@@ -108,6 +111,10 @@ export const FAQS = [
 export const INDEXABLE_PATHS = [
   { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/privacy', changefreq: 'yearly', priority: '0.3' },
+  { path: '/index.md', changefreq: 'weekly', priority: '0.6' },
+  { path: '/privacy.md', changefreq: 'yearly', priority: '0.25' },
+  { path: '/llms.txt', changefreq: 'weekly', priority: '0.5' },
+  { path: '/llms-full.txt', changefreq: 'monthly', priority: '0.5' },
 ] as const
 
 export const PRIVACY_UPDATED = '2026-12-29'

@@ -54,7 +54,7 @@ ${mdLink(origin, 'Privacy notice (markdown)', '/privacy.md', 'What stays in the 
 
 ${mdLink(origin, 'Web app', '/', 'Upload JSON/YAML locale files in the browser')}
 ${mdLink(origin, 'Privacy notice', '/privacy', 'HTML privacy notice')}
-${mdLink(origin, 'Sitemap', '/sitemap.xml', 'Indexable HTML routes only — workspace and compare are empty shells without a project')}
+${mdLink(origin, 'Sitemap', '/sitemap.xml', 'Home, privacy, and discoverability docs — not /workspace or /compare')}
 `
 }
 

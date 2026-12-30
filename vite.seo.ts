@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite'
+import { DEFAULT_SITE_ORIGIN } from './src/ai-visibility/facts.ts'
 import { originFromRequest, resolveSiteOrigin } from './src/ai-visibility/origin.ts'
 import {
   renderIndexMarkdown,
@@ -97,7 +98,7 @@ export function localizeSeoPlugin(): Plugin {
     closeBundle() {
       const dist = path.resolve('dist')
       if (!fs.existsSync(dist)) return
-      writeDiscoverabilityFiles(dist, resolveSiteOrigin())
+      writeDiscoverabilityFiles(dist, resolveSiteOrigin(DEFAULT_SITE_ORIGIN))
     },
   }
 }
