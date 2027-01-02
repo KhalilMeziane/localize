@@ -1,7 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import type { Plugin, PreviewServer, ViteDevServer } from 'vite'
-import { DEFAULT_SITE_ORIGIN } from './src/ai-visibility/facts.ts'
 import { applyPageMetaToHtml } from './src/ai-visibility/html.ts'
 import { originFromRequest, resolveSiteOrigin } from './src/ai-visibility/origin.ts'
 import { getPublicPage, markdownPathFor, PUBLIC_PAGES, pageToMarkdown } from './src/ai-visibility/pages.ts'
@@ -112,7 +111,7 @@ export function localizeSeoPlugin(): Plugin {
   return {
     name: 'localize-seo-files',
     transformIndexHtml(html, ctx) {
-      const origin = resolveSiteOrigin() || DEFAULT_SITE_ORIGIN
+      const origin = resolveSiteOrigin()
       const url = ctx.originalUrl?.split('?')[0] ?? ctx.path
       const page = pageFromUrl(url) ?? PUBLIC_PAGES[0]
       if (!page) return html
@@ -127,7 +126,7 @@ export function localizeSeoPlugin(): Plugin {
     closeBundle() {
       const dist = path.resolve('dist')
       if (!fs.existsSync(dist)) return
-      const origin = resolveSiteOrigin(DEFAULT_SITE_ORIGIN)
+      const origin = resolveSiteOrigin()
       writeDiscoverabilityFiles(dist, origin)
       writeHtmlShells(dist, origin)
     },

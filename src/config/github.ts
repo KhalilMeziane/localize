@@ -1,8 +1,7 @@
 import { GITHUB_REPOSITORY_URL } from '@/ai-visibility/facts'
+import { getSiteHostname } from '@/config/site'
 
 export type GitHubLinkPlacement = 'navbar' | 'footer'
-
-const FALLBACK_UTM_SOURCE = 'localize-sandy.vercel.app'
 
 /** Repo URL with UTM params so GitHub/analytics can attribute traffic from this site. */
 export function githubRepositoryLink(placement: GitHubLinkPlacement): string {
@@ -10,7 +9,7 @@ export function githubRepositoryLink(placement: GitHubLinkPlacement): string {
   const source =
     typeof window !== 'undefined' && window.location.hostname
       ? window.location.hostname
-      : FALLBACK_UTM_SOURCE
+      : getSiteHostname()
 
   url.searchParams.set('utm_source', source)
   url.searchParams.set('utm_medium', 'referral')

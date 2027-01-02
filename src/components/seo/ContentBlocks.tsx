@@ -1,5 +1,6 @@
 import type { ContentBlock } from '@/ai-visibility/blocks'
 import { RichText } from '@/components/seo/RichText'
+import { applySiteTokens } from '@/config/site'
 
 export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
   return (
@@ -12,7 +13,7 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
                 key={index}
                 className="text-[13px] leading-relaxed text-[hsl(var(--muted-foreground))]"
               >
-                <RichText text={block.text} />
+                <RichText text={applySiteTokens(block.text)} />
               </p>
             )
           case 'h2':
@@ -43,7 +44,7 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
               >
                 {block.items.map((item) => (
                   <li key={item}>
-                    <RichText text={item} />
+                    <RichText text={applySiteTokens(item)} />
                   </li>
                 ))}
               </ul>
@@ -56,7 +57,7 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
               >
                 {block.items.map((item) => (
                   <li key={item}>
-                    <RichText text={item} />
+                    <RichText text={applySiteTokens(item)} />
                   </li>
                 ))}
               </ol>
@@ -94,7 +95,7 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
                 key={index}
                 className="rounded-md border border-[hsl(var(--border))] bg-[hsl(var(--muted))]/40 px-3 py-2 text-[13px] leading-relaxed text-[hsl(var(--muted-foreground))]"
               >
-                <RichText text={block.text} />
+                <RichText text={applySiteTokens(block.text)} />
               </p>
             )
         }

@@ -1,9 +1,23 @@
+function readEnv(name: string): string {
+  const fromProcess =
+    typeof process !== 'undefined' && process.env ? process.env[name] : undefined
+  if (fromProcess) return fromProcess
+
+  if (name === 'VITE_SITE_URL') {
+    const fromMeta = (import.meta as ImportMeta & { env?: { VITE_SITE_URL?: string } }).env
+      ?.VITE_SITE_URL
+    return fromMeta ?? ''
+  }
+
+  return ''
+}
+
 export function resolveSiteOrigin(fallback = ''): string {
   const fromEnv =
-    process.env.VITE_SITE_URL ||
-    process.env.SITE_URL ||
-    (process.env.VERCEL_PROJECT_PRODUCTION_URL
-      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    readEnv('VITE_SITE_URL') ||
+    readEnv('SITE_URL') ||
+    (readEnv('VERCEL_PROJECT_PRODUCTION_URL')
+      ? `https://${readEnv('VERCEL_PROJECT_PRODUCTION_URL')}`
       : '')
   return fromEnv.replace(/\/$/, '') || fallback
 }

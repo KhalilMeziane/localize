@@ -340,6 +340,6 @@ ${page.intro}
 
 Site: ${url}
 
-${blocksToMarkdown(page.blocks)}${extra}${faqMd}
+${blocksToMarkdown(page.blocks, origin)}${extra}${faqMd}
 `
 }

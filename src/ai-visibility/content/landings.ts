@@ -382,7 +382,7 @@ export const SHARE_BLOCKS: ContentBlock[] = [
       'Open a workspace from locale files or a previous share.',
       'Choose Share. If a URL is created, copy it. If the project is over the hard maximum, download the share file.',
       'Send the URL or file through a channel you already use. Anyone with it can read the strings.',
-      'The recipient opens the URL or drops the file on https://localize-sandy.vercel.app/. They can save it as a workspace in their own browser.',
+      'The recipient opens the URL or drops the file on {{SITE_HOME}}. They can save it as a workspace in their own browser.',
     ],
   },
   {

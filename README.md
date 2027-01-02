@@ -1,12 +1,12 @@
 # Localize
 
-[![Localize: Edit locale files. Keep them yours.](public/og.png)](https://localize-sandy.vercel.app)
+![Localize: Edit locale files. Keep them yours.](public/og.png)
 
 **A browser-based JSON and YAML localization editor for developers.**
 
-**Live app:** [https://localize-sandy.vercel.app](https://localize-sandy.vercel.app)
+**Live app:** set `VITE_SITE_URL` (see `.env.example`)
 
-**Docs:** [Getting started](https://localize-sandy.vercel.app/docs/getting-started) · [i18n best practices](https://localize-sandy.vercel.app/docs/i18n-best-practices) · [llms.txt](https://localize-sandy.vercel.app/llms.txt)
+**Docs:** Getting started (`/docs/getting-started`) · i18n best practices (`/docs/i18n-best-practices`) · llms.txt (`/llms.txt`)
 
 Localize is a serverless, in-browser app for editing and comparing locale files. Locale data is not uploaded to a Localize backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
 
@@ -23,6 +23,8 @@ Localize is a serverless, in-browser app for editing and comparing locale files.
 ## Quick start (development)
 
 **Prerequisites:** Node.js (LTS recommended), npm
+
+Copy `.env.example` to `.env` and set `VITE_SITE_URL` to your public origin, then:
 
 ```bash
 npm install

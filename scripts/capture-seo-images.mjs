@@ -5,6 +5,16 @@ import path from 'node:path'
 const out = path.join(process.cwd(), 'public', 'images')
 fs.mkdirSync(out, { recursive: true })
 
+function readSiteOrigin() {
+  if (process.env.VITE_SITE_URL) return process.env.VITE_SITE_URL.replace(/\/$/, '')
+  const envPath = path.join(process.cwd(), '.env')
+  if (!fs.existsSync(envPath)) return ''
+  const match = fs.readFileSync(envPath, 'utf8').match(/^VITE_SITE_URL=(.*)$/m)
+  return match?.[1]?.trim().replace(/\/$/, '') ?? ''
+}
+
+const siteOrigin = readSiteOrigin()
+
 const browser = await chromium.launch()
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
 await page.emulateMedia({ colorScheme: 'dark' })
@@ -31,11 +41,14 @@ await page.waitForFunction(
   { timeout: 20000 },
 )
 const shareUrl = await urlInput.inputValue()
-await urlInput.evaluate((el) => {
-  if (el instanceof HTMLInputElement) {
-    el.value = el.value.replace(/http:\/\/127\.0\.0\.1:\d+/, 'https://localize-sandy.vercel.app')
-  }
-})
+await urlInput.evaluate(
+  (el, origin) => {
+    if (el instanceof HTMLInputElement && origin) {
+      el.value = el.value.replace(/http:\/\/127\.0\.0\.1:\d+/, origin)
+    }
+  },
+  siteOrigin,
+)
 await page.waitForTimeout(200)
 await page.screenshot({
   path: path.join(out, 'share-project.png'),

@@ -2,9 +2,6 @@ export const PRODUCT_NAME = 'Localize'
 
 export const GITHUB_REPOSITORY_URL = 'https://github.com/KhalilMeziane/localize'
 
-/** Canonical production origin for static SEO files when env is unset. */
-export const DEFAULT_SITE_ORIGIN = 'https://localize-sandy.vercel.app'
-
 /** Consistent product identity for metadata, docs, schema, and llms.txt. */
 export const PRODUCT_IDENTITY =
   'A browser-based JSON and YAML localization editor for developers.'
