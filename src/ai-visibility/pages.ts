@@ -102,6 +102,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
           '[Compare translation files](/compare-translations)',
           '[Privacy-first localization](/privacy-first-localization)',
           '[Share translation files](/share-translation-files)',
+          '[i18n best practices for developers](/docs/i18n-best-practices)',
           '[Documentation](/docs)',
         ],
       },
@@ -245,16 +246,16 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     path: '/docs/i18n-best-practices',
     title: 'i18n Localization Best Practices | Localize Docs',
     description:
-      'Developer guide for nested JSON and YAML catalogs: name keys by feature, avoid flat translations, use interpolation, and keep the same tree in every locale.',
+      'Developer guide for nested JSON and YAML catalogs: name keys by feature, keep placeholders stable, use interpolation and plurals, and keep the same tree in every locale.',
     h1: 'i18n best practices',
     navLabel: 'i18n practices',
     changefreq: 'monthly',
     priority: '0.6',
     schema: 'docs',
     parent: DOCS_PARENT,
-    faqs: faqs('nestedVsFlat', 'sentenceKeys', 'arrayMessages'),
+    faqs: faqs('nestedVsFlat', 'sentenceKeys', 'arrayMessages', 'placeholderNames', 'copySource'),
     intro:
-      'How to structure locale catalogs: nested keys, stable names, interpolation, and one tree per language. Localize edits those files; it is not a runtime.',
+      'How to structure locale catalogs: nested keys, stable names, interpolation, placeholders, plurals, and one tree per language. Localize edits those files; it is not a runtime.',
     blocks: DOCS_I18N_BEST_PRACTICES_BLOCKS,
   },
   {

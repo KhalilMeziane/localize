@@ -110,6 +110,13 @@ export function UploadPage() {
           >
             Getting started
           </Link>
+          {' · '}
+          <Link
+            to="/docs/i18n-best-practices"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            i18n best practices for developers
+          </Link>
         </p>
       </div>
 

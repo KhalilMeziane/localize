@@ -236,6 +236,16 @@ export const FAQ_CATALOG = {
     answer:
       'Avoid it for translatable messages. Localize treats arrays as a single leaf, so you cannot edit, mark missing, or compare items as separate keys. Use a nested object with stable ids instead.',
   },
+  placeholderNames: {
+    question: 'Should placeholder names be translated?',
+    answer:
+      'Keep the same placeholder tokens in every locale, such as {name} or {{count}}. Translators may move a token in the sentence. Renaming {name} to {nom} breaks interpolation. Localize edits the stored text and does not check that placeholders still match.',
+  },
+  copySource: {
+    question: 'Should I copy the source language into other locale files?',
+    answer:
+      'Copy the key tree, then translate the values. Pasting source sentences into another locale makes the file look complete while the UI still shows the source language. Leave a value empty until it is translated so missing-key filters can find it.',
+  },
 } as const
 
 export type FaqId = keyof typeof FAQ_CATALOG

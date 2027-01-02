@@ -115,7 +115,7 @@ export function HomeSections() {
             to="/docs/i18n-best-practices"
             className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
           >
-            i18n best practices
+            i18n best practices for developers
           </Link>
         </p>
       </section>
@@ -126,7 +126,14 @@ export function HomeSections() {
         </h2>
         <p className="mt-2 text-[13px] leading-relaxed text-[hsl(var(--muted-foreground))]">
           These are file-based workflows, not framework integrations. Localize does not ship a React,
-          Next.js, Vue, or Node SDK.
+          Next.js, Vue, or Node SDK. For catalog design, read{' '}
+          <Link
+            to="/docs/i18n-best-practices"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            i18n best practices for developers
+          </Link>
+          .
         </p>
         <ul className="mt-4 space-y-4">
           {USE_CASES.map((item) => (
@@ -188,6 +195,18 @@ export function HomeSections() {
               <span className="text-[hsl(var(--muted-foreground))]">: {page.intro}</span>
             </li>
           ))}
+          <li>
+            <Link
+              to="/docs/i18n-best-practices"
+              className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+            >
+              i18n best practices for developers
+            </Link>
+            <span className="text-[hsl(var(--muted-foreground))]">
+              : Nested JSON and YAML catalogs, key names, interpolation, placeholders, and one tree
+              per language.
+            </span>
+          </li>
         </ul>
       </section>
 
