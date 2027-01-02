@@ -6,7 +6,9 @@
 
 **Live app:** set `VITE_SITE_URL` (see `.env.example`)
 
-**Docs:** Getting started (`/docs/getting-started`) · i18n best practices (`/docs/i18n-best-practices`) · llms.txt (`/llms.txt`)
+**Docs:** Getting started (`/docs/getting-started`) · i18n best practices (`/docs/i18n-best-practices`) · i18n AI skill (`/docs/i18n-skill`) · llms.txt (`/llms.txt`)
+
+**Agent skill:** copy from `/docs/i18n-skill`, or use `.cursor/skills/i18n-best-practices/`
 
 Localize is a serverless, in-browser app for editing and comparing locale files. Locale data is not uploaded to a Localize backend. You can share project snapshots via URL fragments (`#data=...`) or downloadable `.localize.json` share files.
 

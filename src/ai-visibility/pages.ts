@@ -10,6 +10,7 @@ import {
   DOCS_COMPARE_BLOCKS,
   DOCS_GETTING_STARTED_BLOCKS,
   DOCS_I18N_BEST_PRACTICES_BLOCKS,
+  DOCS_I18N_SKILL_BLOCKS,
   DOCS_INDEX_BLOCKS,
   DOCS_JSON_BLOCKS,
   DOCS_PRIVACY_BLOCKS,
@@ -103,6 +104,7 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
           '[Privacy-first localization](/privacy-first-localization)',
           '[Share translation files](/share-translation-files)',
           '[i18n best practices for developers](/docs/i18n-best-practices)',
+          '[i18n AI skill](/docs/i18n-skill)',
           '[Documentation](/docs)',
         ],
       },
@@ -257,6 +259,22 @@ export const PUBLIC_PAGES: readonly PublicPage[] = [
     intro:
       'How to structure locale catalogs: nested keys, stable names, interpolation, placeholders, plurals, and one tree per language. Localize edits those files; it is not a runtime.',
     blocks: DOCS_I18N_BEST_PRACTICES_BLOCKS,
+  },
+  {
+    path: '/docs/i18n-skill',
+    title: 'i18n AI Skill - Copy SKILL.md | Localize Docs',
+    description:
+      'Copy or download the Localize i18n best-practices agent skill. Paste SKILL.md into a coding chat, or install it as a Cursor skill for locale catalog work.',
+    h1: 'i18n AI skill',
+    navLabel: 'i18n skill',
+    changefreq: 'monthly',
+    priority: '0.6',
+    schema: 'docs',
+    parent: DOCS_PARENT,
+    faqs: [],
+    intro:
+      'Copy SKILL.md from this page and paste it into a coding agent, or save the files as a Cursor skill. The rules match the i18n best practices guide.',
+    blocks: DOCS_I18N_SKILL_BLOCKS,
   },
   {
     path: '/docs/comparing-translations',

@@ -1,4 +1,5 @@
 import type { ContentBlock } from '@/ai-visibility/blocks'
+import { CopySnippet } from '@/components/seo/CopySnippet'
 import { RichText } from '@/components/seo/RichText'
 import { applySiteTokens } from '@/config/site'
 
@@ -70,6 +71,17 @@ export function ContentBlocks({ blocks }: { blocks: readonly ContentBlock[] }) {
               >
                 {block.text}
               </pre>
+            )
+          case 'copy':
+            return (
+              <CopySnippet
+                key={block.id}
+                id={block.id}
+                label={block.label}
+                filename={block.filename}
+                href={block.href}
+                text={block.text}
+              />
             )
           case 'img':
             return (

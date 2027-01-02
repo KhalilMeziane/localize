@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { AI_CRAWLER_USER_AGENTS, FAQS, PRODUCT_NAME } from '@/ai-visibility/facts'
 import { applyPageMetaToHtml } from '@/ai-visibility/html'
-import { PUBLIC_PAGES, getPublicPage } from '@/ai-visibility/pages'
+import { PUBLIC_PAGES, getPublicPage, pageToMarkdown } from '@/ai-visibility/pages'
 import {
   renderIndexMarkdown,
   renderJsonLd,
@@ -47,6 +47,7 @@ describe('AI visibility documents', () => {
     expect(txt).toContain(`${ORIGIN}/json-translation-editor`)
     expect(txt).toContain(`${ORIGIN}/docs/getting-started`)
     expect(txt).toContain(`${ORIGIN}/docs/i18n-best-practices`)
+    expect(txt).toContain(`${ORIGIN}/docs/i18n-skill`)
     expect(txt.indexOf('# Localize')).toBe(0)
   })
 
@@ -118,6 +119,15 @@ describe('AI visibility documents', () => {
     expect(howto?.step).toHaveLength(4)
   })
 
+  it('publishes the i18n skill copy page with SKILL.md', () => {
+    const page = getPublicPage('/docs/i18n-skill')
+    expect(page).toBeDefined()
+    const md = pageToMarkdown(ORIGIN, page!)
+    expect(md).toContain('name: i18n-best-practices')
+    expect(md).toContain('Copy SKILL.md')
+    expect(md).toContain('/skills/i18n-best-practices/SKILL.md')
+  })
+
   it('emits TechArticle JSON-LD on docs pages', () => {
     const page = getPublicPage('/docs/getting-started')
     expect(page).toBeDefined()
@@ -141,6 +151,8 @@ describe('AI visibility documents', () => {
     expect(sitemap).toContain(`${ORIGIN}/docs/getting-started`)
     expect(sitemap).toContain(`${ORIGIN}/docs/i18n-best-practices`)
     expect(sitemap).toContain(`${ORIGIN}/docs/i18n-best-practices.md`)
+    expect(sitemap).toContain(`${ORIGIN}/docs/i18n-skill`)
+    expect(sitemap).toContain(`${ORIGIN}/docs/i18n-skill.md`)
     expect(sitemap).not.toContain(`${ORIGIN}/workspace`)
     expect(sitemap).not.toContain(`${ORIGIN}/compare<`)
   })

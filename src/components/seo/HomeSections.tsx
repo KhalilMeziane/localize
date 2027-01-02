@@ -117,6 +117,13 @@ export function HomeSections() {
           >
             i18n best practices for developers
           </Link>
+          {' · '}
+          <Link
+            to="/docs/i18n-skill"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            Copy i18n AI skill
+          </Link>
         </p>
       </section>
 
@@ -205,6 +212,17 @@ export function HomeSections() {
             <span className="text-[hsl(var(--muted-foreground))]">
               : Nested JSON and YAML catalogs, key names, interpolation, placeholders, and one tree
               per language.
+            </span>
+          </li>
+          <li>
+            <Link
+              to="/docs/i18n-skill"
+              className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+            >
+              Copy i18n AI skill
+            </Link>
+            <span className="text-[hsl(var(--muted-foreground))]">
+              : Copy SKILL.md and paste it into a coding agent, or install it as a Cursor skill.
             </span>
           </li>
         </ul>

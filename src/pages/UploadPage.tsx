@@ -117,6 +117,13 @@ export function UploadPage() {
           >
             i18n best practices for developers
           </Link>
+          {' · '}
+          <Link
+            to="/docs/i18n-skill"
+            className="text-[hsl(var(--ring))] underline-offset-2 hover:underline"
+          >
+            Copy i18n AI skill
+          </Link>
         </p>
       </div>
 

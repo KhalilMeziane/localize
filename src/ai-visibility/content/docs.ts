@@ -1,5 +1,10 @@
 import { SHARE_LIMITS } from '../facts.ts'
 import type { ContentBlock } from '../blocks.ts'
+import {
+  I18N_SKILL_EXAMPLES_MD,
+  I18N_SKILL_INSTALL_MD,
+  I18N_SKILL_MD,
+} from './i18nSkill.generated.ts'
 
 export const DOCS_INDEX_BLOCKS: ContentBlock[] = [
   {
@@ -18,6 +23,7 @@ export const DOCS_INDEX_BLOCKS: ContentBlock[] = [
       '[JSON translation files](/docs/json-translation-files): root shape, nesting, non-string leaves.',
       '[YAML translation files](/docs/yaml-translation-files): mappings, extensions, export.',
       '[i18n best practices](/docs/i18n-best-practices): nested catalogs, key names, interpolation, placeholders, plurals, RTL, file layout.',
+      '[i18n AI skill](/docs/i18n-skill): copy or download SKILL.md for Cursor and other coding agents.',
       '[Comparing translations](/docs/comparing-translations): missing keys vs snapshot diff.',
       '[Sharing projects](/docs/sharing-projects): URL fragments, codecs, share files, size limits.',
       '[Privacy](/docs/privacy): what stays in the browser and what optional analytics sends.',
@@ -170,7 +176,7 @@ export const DOCS_I18N_BEST_PRACTICES_BLOCKS: ContentBlock[] = [
   },
   {
     type: 'callout',
-    text: 'Localize does not enforce these conventions. They keep catalogs comparable across languages, easier to edit in the outline, and safer to export back into a repository.',
+    text: 'Localize does not enforce these conventions. They keep catalogs comparable across languages, easier to edit in the outline, and safer to export back into a repository. To give the same rules to a coding agent, copy the skill from [i18n AI skill](/docs/i18n-skill).',
   },
   {
     type: 'h2',
@@ -1064,7 +1070,70 @@ sendEmail({ subject: "You are invited to Acme" })`,
       'RTL languages set dir on value cells from the language code.',
       '[Comparing translations](/docs/comparing-translations): catch structural drift between snapshots (keys added, removed, or values changed).',
       'Export JSON or YAML and commit the files; Localize does not sync with git for you.',
+      '[i18n AI skill](/docs/i18n-skill): copy SKILL.md and paste it into a chat, or save it as a Cursor skill.',
     ],
+  },
+]
+
+export const DOCS_I18N_SKILL_BLOCKS: ContentBlock[] = [
+  {
+    type: 'p',
+    text: 'This page is the copy-paste source for the Localize i18n best-practices agent skill. Copy SKILL.md into a chat, or save the files as a Cursor / Grok Build skill. The same rules are explained with Prefer / Avoid samples on [i18n best practices](/docs/i18n-best-practices).',
+  },
+  {
+    type: 'callout',
+    text: 'Copy SKILL.md first. That file includes the core rules and a few Prefer / Avoid samples. Add examples.md when you want the full JSON set.',
+  },
+  {
+    type: 'h2',
+    id: 'copy-paste',
+    text: 'Copy and paste',
+  },
+  {
+    type: 'ol',
+    items: [
+      'Click Copy on SKILL.md below.',
+      'Paste it into your coding agent chat, or save it as SKILL.md in a skill folder.',
+      'Copy examples.md if you also want the full Prefer / Avoid JSON set.',
+    ],
+  },
+  {
+    type: 'copy',
+    id: 'skill-md',
+    label: 'Copy SKILL.md',
+    filename: 'SKILL.md',
+    href: '/skills/i18n-best-practices/SKILL.md',
+    text: I18N_SKILL_MD,
+  },
+  {
+    type: 'copy',
+    id: 'examples-md',
+    label: 'Copy examples.md',
+    filename: 'examples.md',
+    href: '/skills/i18n-best-practices/examples.md',
+    text: I18N_SKILL_EXAMPLES_MD,
+  },
+  {
+    type: 'h2',
+    id: 'install',
+    text: 'Install as a skill',
+  },
+  {
+    type: 'ul',
+    items: [
+      'Project skill: save the files in `.cursor/skills/i18n-best-practices/` with `SKILL.md` at the folder root.',
+      'Personal skill on Windows: `%USERPROFILE%/.cursor/skills/i18n-best-practices/`.',
+      'Personal skill on macOS or Linux: `~/.cursor/skills/i18n-best-practices/`.',
+      'Keep `SKILL.md` and `examples.md` together so the agent can open the samples.',
+    ],
+  },
+  {
+    type: 'copy',
+    id: 'install-md',
+    label: 'Copy INSTALL.md',
+    filename: 'INSTALL.md',
+    href: '/skills/i18n-best-practices/INSTALL.md',
+    text: I18N_SKILL_INSTALL_MD,
   },
 ]
 
