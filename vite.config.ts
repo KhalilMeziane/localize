@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
       localizeSeoPlugin(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg', 'og.png', 'apple-touch-icon.png'],
+        includeAssets: ['favicon.svg', 'favicon.ico', 'favicon-32x32.png', 'og.png', 'apple-touch-icon.png'],
         manifest: {
           id: '/',
           name: 'Localize',
